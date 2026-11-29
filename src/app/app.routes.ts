@@ -12,7 +12,15 @@ import { Account } from './components/account/account';
 import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { ResetPassword } from './components/reset-password/reset-password';
 
+import { CreateBooking } from './components/create-booking/create-booking';
+
 import { authGuard } from './guards/auth-guard';
+
+import { MyBookings } from './components/my-bookings/my-bookings';
+
+import { EditBooking } from './components/edit-booking/edit-booking';
+
+
 
 export const routes: Routes = [
 
@@ -34,6 +42,24 @@ export const routes: Routes = [
     path: 'account',
     component: Account,
     canActivate: [authGuard]
-  }
+  },
+
+  {
+    path: 'book/:roomId',
+    component: CreateBooking,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'my-bookings',
+    component: MyBookings,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'edit-booking/:bookingId',
+    component: EditBooking,
+    canActivate: [authGuard]
+  },
 
 ];

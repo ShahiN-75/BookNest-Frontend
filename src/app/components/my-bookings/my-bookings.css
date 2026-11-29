@@ -1,0 +1,176 @@
+
+.my-bookings-page {
+  min-height: calc(100vh - 90px);
+  background: #f2f6fa;
+  padding: 40px 20px;
+}
+
+.my-bookings-container {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.bookings-header h1 {
+  color: #17324d;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.bookings-header p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.browse-link {
+  display: inline-block;
+  background: #17324d;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.booking-count {
+  margin-top: 30px;
+  color: #17324d;
+  font-weight: 600;
+}
+
+.bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.booking-item {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+}
+
+.booking-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.booking-top h2 {
+  color: #17324d;
+  font-size: 22px;
+  margin: 0;
+}
+
+.booking-item p {
+  margin: 12px 0;
+  color: #334155;
+}
+
+.booking-status {
+  background: #dcfce7;
+  color: #166534;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.booking-status.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.booking-total {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 15px;
+  font-size: 18px;
+}
+
+.cancel-button {
+  margin-top: 12px;
+  padding: 12px 20px;
+  background: #b91c1c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cancel-button:hover {
+  background: #991b1b;
+}
+
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.empty-bookings {
+  background: white;
+  padding: 45px;
+  text-align: center;
+  border-radius: 12px;
+  margin-top: 30px;
+}
+
+.empty-bookings a {
+  color: #176b9a;
+  font-weight: 600;
+}
+
+.success-message,
+.error-message {
+  padding: 14px;
+  border-radius: 8px;
+  margin-top: 22px;
+}
+
+.success-message {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 768px) {
+  .bookings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-top {
+    flex-wrap: wrap;
+  }
+
+  .my-bookings-page {
+    padding: 25px 12px;
+  }
+}
+
+.edit-booking-link {
+  display: inline-block;
+  padding: 12px 20px;
+  margin-top: 12px;
+  margin-right: 10px;
+  background: #17324d;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.edit-booking-link:hover {
+  background: #285477;
+}
+
+.edit-booking-link:focus-visible {
+  outline: 3px solid #4c91bd;
+  outline-offset: 3px;
+}

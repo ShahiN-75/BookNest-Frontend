@@ -58,6 +58,7 @@
       <h2>Pricing</h2>
 
       @if (selectedRoom.pricing.rate_plans[0]; as ratePlan) {
+
         <p>
           <strong>Rate Plan:</strong>
           {{ ratePlan.plan_name }}
@@ -67,6 +68,7 @@
           <strong>Price:</strong>
           £{{ ratePlan.rate_details.base_price_per_night }} per night
         </p>
+
       } @else {
         <p>Pricing information is unavailable.</p>
       }
@@ -84,10 +86,12 @@
 
             <ul>
               @for (item of group.items; track item.name) {
+
                 <li>
                   {{ item.name }} -
                   {{ item.available ? 'Available' : 'Unavailable' }}
                 </li>
+
               }
             </ul>
 
@@ -108,6 +112,26 @@
         <strong>Current Status:</strong>
         {{ selectedRoom.room_management.availability.current_status }}
       </p>
+
+      <!-- Book This Room Button -->
+      @if (
+        selectedRoom.room_management.availability.current_status
+          .trim().toLowerCase() === 'available'
+      ) {
+
+        <a
+          [routerLink]="['/book', selectedRoom.room_id]"
+          class="book-now-link">
+          Book This Room
+        </a>
+
+      } @else {
+
+        <p class="room-unavailable">
+          This room is currently unavailable for booking.
+        </p>
+
+      }
 
     </section>
 

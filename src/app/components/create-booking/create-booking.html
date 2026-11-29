@@ -1,0 +1,137 @@
+
+<main class="booking-page">
+
+  <a routerLink="/rooms" class="back-link">
+    ← Back to Rooms
+  </a>
+
+  <section class="booking-card">
+
+    <h1>Book Your Room</h1>
+
+    @if (isLoading) {
+
+      <p>Loading room information...</p>
+
+    } @else if (createdBookingId !== null) {
+
+      <div class="booking-success" role="status">
+
+        <h2>Booking Confirmed!</h2>
+
+        <p>Your reservation was created successfully.</p>
+
+        <p>
+          <strong>Booking Reference:</strong>
+          {{ createdBookingId }}
+        </p>
+
+        <p>
+          Please save this booking reference.
+        </p>
+
+        <a routerLink="/rooms">
+          Explore More Rooms
+        </a>
+
+      </div>
+
+    } @else if (room; as selectedRoom) {
+
+      <h2>
+        {{ selectedRoom.room_type }}
+        — Room {{ selectedRoom.room_number }}
+      </h2>
+
+      <p class="room-price">
+        £{{ pricePerNight }} per night
+      </p>
+
+      <p>
+        Maximum Guests:
+        {{ selectedRoom.room_information.occupancy.maximum_guests }}
+      </p>
+
+      @if (errorMessage) {
+        <p class="booking-error" role="alert">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submitBooking()">
+
+        <div class="date-grid">
+
+          <div>
+            <label for="checkIn">Check-in Date</label>
+
+            <input
+              id="checkIn"
+              type="date"
+              formControlName="checkIn"
+              [min]="today"
+            />
+          </div>
+
+          <div>
+            <label for="checkOut">Check-out Date</label>
+
+            <input
+              id="checkOut"
+              type="date"
+              formControlName="checkOut"
+              [min]="form.controls.checkIn.value || today"
+            />
+          </div>
+
+        </div>
+
+        <div class="booking-summary">
+
+          <h3>Booking Summary</h3>
+
+          <p>
+            <span>Room:</span>
+            <strong>{{ selectedRoom.room_type }}</strong>
+          </p>
+
+          <p>
+            <span>Number of Nights:</span>
+            <strong>{{ totalNights }}</strong>
+          </p>
+
+          <p>
+            <span>Price per Night:</span>
+            <strong>£{{ pricePerNight }}</strong>
+          </p>
+
+          <p class="total-price">
+            <span>Total Price:</span>
+            <strong>£{{ totalPrice.toFixed(2) }}</strong>
+          </p>
+
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="isSubmitting || form.invalid || totalNights < 1">
+
+          {{ isSubmitting ? 'Creating Booking...' : 'Confirm Booking' }}
+
+        </button>
+
+      </form>
+
+    } @else {
+
+      <p class="booking-error">
+        {{ errorMessage || 'Room unavailable.' }}
+      </p>
+
+    }
+
+  </section>
+
+</main>

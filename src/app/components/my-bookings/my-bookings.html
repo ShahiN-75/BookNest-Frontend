@@ -1,0 +1,142 @@
+
+<main class="my-bookings-page">
+
+  <section class="my-bookings-container">
+
+    <div class="bookings-header">
+
+      <h1>My Bookings</h1>
+
+      <p>
+        View and manage your BookNest reservations.
+      </p>
+
+      <a routerLink="/rooms" class="browse-link">
+        Explore More Rooms
+      </a>
+
+    </div>
+
+    @if (successMessage) {
+      <p class="success-message" role="status">
+        {{ successMessage }}
+      </p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-message" role="alert">
+        {{ errorMessage }}
+      </p>
+    }
+
+    @if (isLoading) {
+
+      <p>Loading your bookings...</p>
+
+    } @else if (bookings.length === 0) {
+
+      <div class="empty-bookings">
+
+        <h2>No Bookings Yet</h2>
+
+        <p>
+          You haven't made any reservations yet.
+        </p>
+
+        <a routerLink="/rooms">
+          Browse Available Rooms
+        </a>
+
+      </div>
+
+    } @else {
+
+      <p class="booking-count">
+        Total Reservations: {{ bookings.length }}
+      </p>
+
+      <div class="bookings-grid">
+
+        @for (booking of bookings; track booking.booking_id) {
+
+          <article class="booking-item">
+
+            <div class="booking-top">
+
+              <h2>
+                {{ booking.room_type || 'Hotel Room' }}
+              </h2>
+
+              <span
+                class="booking-status"
+                [class.cancelled]="booking.reservation.status === 'cancelled'">
+                {{ booking.reservation.status }}
+              </span>
+
+            </div>
+
+            <p>
+              <strong>Booking Reference:</strong>
+              {{ booking.booking_id }}
+            </p>
+
+            <p>
+              <strong>Room Number:</strong>
+              {{ booking.room_number }}
+            </p>
+
+            <p>
+              <strong>Check-in:</strong>
+              {{ booking.reservation.stay.check_in }}
+            </p>
+
+            <p>
+              <strong>Check-out:</strong>
+              {{ booking.reservation.stay.check_out }}
+            </p>
+
+            <p>
+              <strong>Total Nights:</strong>
+              {{ booking.reservation.stay.total_nights }}
+            </p>
+
+            <p class="booking-total">
+              <strong>Total Price:</strong>
+              £{{ booking.payment_summary.pricing.total_price.toFixed(2) }}
+            </p>
+
+            @if (booking.reservation.status === 'confirmed') {
+
+                <a
+                [routerLink]="['/edit-booking', booking.booking_id]"
+                class="edit-booking-link">
+                Edit Booking
+                </a>
+
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="cancelBooking(booking.booking_id)"
+                [disabled]="cancellingBookingId !== null">
+
+                {{
+                  cancellingBookingId === booking.booking_id
+                    ? 'Cancelling...'
+                    : 'Cancel Booking'
+                }}
+
+              </button>
+
+            }
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</main>

@@ -133,3 +133,23 @@
     border-radius: 8px;
   }
 }
+
+.book-now-link {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 14px 28px;
+  background: #17324d;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.book-now-link:hover {
+  background: #285477;
+}
+
+.book-now-link:focus-visible {
+  outline: 3px solid #4c91bd;
+  outline-offset: 3px;
+}

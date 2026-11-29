@@ -1,0 +1,147 @@
+
+<main class="booking-page">
+
+  <a routerLink="/my-bookings" class="back-link">
+    ← Back to My Bookings
+  </a>
+
+  <section class="booking-card">
+
+    <h1>Edit Booking</h1>
+
+    @if (isLoading) {
+
+      <p>Loading booking information...</p>
+
+    } @else if (isUpdated) {
+
+      <div class="booking-success" role="status">
+
+        <h2>Booking Updated!</h2>
+
+        <p>Your reservation has been updated successfully.</p>
+
+        <p>
+          <strong>Booking Reference:</strong>
+          {{ bookingId }}
+        </p>
+
+        <a routerLink="/my-bookings">
+          View My Bookings
+        </a>
+
+      </div>
+
+    } @else if (booking; as selectedBooking) {
+
+      <h2>
+        Booking #{{ selectedBooking.booking_id }}
+      </h2>
+
+      <p>
+        <strong>Room:</strong>
+        {{ selectedBooking.room_type || 'Hotel Room' }}
+        — {{ selectedBooking.room_number }}
+      </p>
+
+      <p>
+        <strong>Status:</strong>
+        {{ selectedBooking.reservation.status }}
+      </p>
+
+      @if (selectedBooking.reservation.status !== 'confirmed') {
+
+        <p class="booking-error">
+          Only confirmed bookings can be edited.
+        </p>
+
+      } @else {
+
+        <p class="room-price">
+          £{{ pricePerNight.toFixed(2) }} per night
+        </p>
+
+        @if (errorMessage) {
+          <p class="booking-error" role="alert">
+            {{ errorMessage }}
+          </p>
+        }
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="updateBooking()">
+
+          <div class="date-grid">
+
+            <div>
+              <label for="editCheckIn">Check-in Date</label>
+
+              <input
+                id="editCheckIn"
+                type="date"
+                formControlName="checkIn"
+                [min]="today"
+              />
+            </div>
+
+            <div>
+              <label for="editCheckOut">Check-out Date</label>
+
+              <input
+                id="editCheckOut"
+                type="date"
+                formControlName="checkOut"
+                [min]="form.controls.checkIn.value || today"
+              />
+            </div>
+
+          </div>
+
+          <div class="booking-summary">
+
+            <h3>Updated Booking Summary</h3>
+
+            <p>
+              <span>Number of Nights:</span>
+              <strong>{{ totalNights }}</strong>
+            </p>
+
+            <p>
+              <span>Price per Night:</span>
+              <strong>£{{ pricePerNight.toFixed(2) }}</strong>
+            </p>
+
+            <p class="total-price">
+              <span>New Total:</span>
+              <strong>£{{ totalPrice.toFixed(2) }}</strong>
+            </p>
+
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="isSubmitting || form.invalid || totalNights < 1">
+
+            {{
+              isSubmitting
+                ? 'Saving Changes...'
+                : 'Update Booking'
+            }}
+
+          </button>
+
+        </form>
+
+      }
+
+    } @else {
+
+      <p class="booking-error">
+        {{ errorMessage || 'Booking unavailable.' }}
+      </p>
+
+    }
+
+  </section>
+
+</main>
