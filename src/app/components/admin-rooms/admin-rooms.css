@@ -1,0 +1,188 @@
+
+.admin-rooms-page {
+  min-height: calc(100vh - 90px);
+  background: #f2f6fa;
+  padding: 35px 20px;
+}
+
+.admin-rooms-container {
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.page-heading h1,
+.admin-section h2 {
+  color: #17324d;
+}
+
+.page-heading p,
+.helper-text {
+  color: #64748b;
+}
+
+.back-link,
+.primary-button {
+  background: #17324d;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  border: 0;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-section {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
+}
+
+.room-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #17324d;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea,
+.rooms-toolbar input,
+.price-input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.room-form .primary-button {
+  justify-self: start;
+}
+
+.helper-text {
+  font-size: 13px;
+  margin-top: 18px;
+}
+
+.rooms-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.rooms-toolbar input {
+  max-width: 340px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background: #edf3f8;
+  color: #17324d;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.secondary-button,
+.delete-button {
+  border: 0;
+  padding: 11px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.secondary-button {
+  background: #e2e8f0;
+  color: #17324d;
+}
+
+.delete-button {
+  background: #b91c1c;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.success-message {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.success-message,
+.error-message {
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .room-form {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading,
+  .rooms-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-rooms-page {
+    padding: 20px 12px;
+  }
+
+  .admin-section {
+    padding: 18px;
+  }
+}

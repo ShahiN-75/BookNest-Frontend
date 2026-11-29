@@ -1,0 +1,274 @@
+
+<main class="admin-rooms-page">
+
+  <div class="admin-rooms-container">
+
+    <header class="page-heading">
+      <div>
+        <h1>Manage Rooms</h1>
+        <p>Add, view, update and manage hotel rooms.</p>
+      </div>
+
+      <a routerLink="/admin" class="back-link">
+        Back to Dashboard
+      </a>
+    </header>
+
+    @if (successMessage) {
+      <p class="success-message" role="status">
+        {{ successMessage }}
+      </p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-message" role="alert">
+        {{ errorMessage }}
+      </p>
+    }
+
+    <section class="admin-section">
+
+      <h2>Add New Room</h2>
+
+      <form class="room-form" (ngSubmit)="addRoom()">
+
+        <div class="form-field">
+          <label for="newRoomType">Room Type</label>
+
+          <select
+            id="newRoomType"
+            name="newRoomType"
+            [(ngModel)]="newRoomType">
+
+            @for (type of roomTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="newRoomId">Room ID</label>
+
+          <input
+            id="newRoomId"
+            name="newRoomId"
+            type="number"
+            min="1"
+            required
+            [(ngModel)]="newRoomId"
+            placeholder="e.g. 131"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="newRoomNumber">Room Number</label>
+
+          <input
+            id="newRoomNumber"
+            name="newRoomNumber"
+            type="text"
+            required
+            [(ngModel)]="newRoomNumber"
+            placeholder="e.g. 131"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="newGuests">Maximum Guests</label>
+
+          <input
+            id="newGuests"
+            name="newGuests"
+            type="number"
+            min="1"
+            required
+            [(ngModel)]="newGuests"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="newPrice">Price per Night (£)</label>
+
+          <input
+            id="newPrice"
+            name="newPrice"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            [(ngModel)]="newPrice"
+          />
+        </div>
+
+        <div class="form-field full-width">
+          <label for="newDescription">Description</label>
+
+          <textarea
+            id="newDescription"
+            name="newDescription"
+            rows="3"
+            [(ngModel)]="newDescription"
+            placeholder="Describe the new room">
+          </textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="isCreating">
+
+          {{ isCreating ? 'Adding Room...' : 'Add Room' }}
+
+        </button>
+
+      </form>
+
+      <p class="helper-text">
+        New rooms inherit the amenities and rate-plan structure
+        of another room in the selected category.
+      </p>
+
+    </section>
+
+    <section class="admin-section">
+
+      <h2>All Hotel Rooms</h2>
+
+      <div class="rooms-toolbar">
+        <p>Total Rooms: {{ rooms.length }}</p>
+
+        <input
+          type="search"
+          aria-label="Search rooms"
+          placeholder="Search room ID, number or type"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+
+      @if (isLoading) {
+
+        <p>Loading rooms...</p>
+
+      } @else if (filteredRooms.length === 0) {
+
+        <p>No matching rooms found.</p>
+
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Room ID</th>
+                <th>Room</th>
+                <th>Type</th>
+                <th>Guests</th>
+                <th>Status</th>
+                <th>Nightly Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (room of filteredRooms; track room.room_id) {
+
+                <tr>
+
+                  <td>{{ room.room_id }}</td>
+
+                  <td>{{ room.room_number }}</td>
+
+                  <td>{{ room.room_type }}</td>
+
+                  <td>
+                    {{ room.room_information.occupancy.maximum_guests }}
+                  </td>
+
+                  <td>
+                    {{ room.room_management.availability.current_status }}
+                  </td>
+
+                  <td>
+
+                    @if (editingRoomId === room.room_id) {
+
+                      <input
+                        type="number"
+                        aria-label="New price per night"
+                        min="0"
+                        step="0.01"
+                        class="price-input"
+                        [(ngModel)]="priceDraft"
+                      />
+
+                    } @else {
+
+                      £{{ getPrice(room).toFixed(2) }}
+
+                    }
+
+                  </td>
+
+                  <td>
+                    <div class="row-actions">
+
+                      @if (editingRoomId === room.room_id) {
+
+                        <button
+                          type="button"
+                          class="primary-button"
+                          [disabled]="busyRoomId !== null"
+                          (click)="savePrice(room.room_id)">
+                          Save
+                        </button>
+
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          (click)="editingRoomId = null">
+                          Cancel
+                        </button>
+
+                      } @else {
+
+                        <button
+                          type="button"
+                          class="primary-button"
+                          (click)="editPrice(room)">
+                          Edit Price
+                        </button>
+
+                      }
+
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [disabled]="busyRoomId !== null"
+                        (click)="deleteRoom(room)">
+                        Delete
+                      </button>
+
+                    </div>
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</main>

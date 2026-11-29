@@ -1,0 +1,143 @@
+
+<main class="admin-page">
+
+  <section class="admin-container">
+
+    <div class="admin-heading">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>BookNest Hotel Management Overview</p>
+      </div>
+
+      <a routerLink="/rooms" class="back-button">
+        View Rooms
+      </a>
+
+        <a routerLink="/admin/bookings" class="back-button">
+        Manage Bookings
+        </a>
+
+        <a routerLink="/admin/rooms" class="back-button">
+        Manage Rooms
+        </a>
+
+
+    </div>
+
+    @if (isLoading) {
+
+      <p>Loading dashboard...</p>
+
+    } @else if (errorMessage) {
+
+      <p class="admin-error" role="alert">
+        {{ errorMessage }}
+      </p>
+
+    } @else if (statistics; as stats) {
+
+      <div class="stats-grid">
+
+        <article class="stat-card">
+          <h2>Total Bookings</h2>
+          <p>{{ stats.total_bookings }}</p>
+        </article>
+
+        <article class="stat-card">
+          <h2>Confirmed Bookings</h2>
+          <p>{{ stats.confirmed_bookings }}</p>
+        </article>
+
+        <article class="stat-card">
+          <h2>Cancelled Bookings</h2>
+          <p>{{ stats.cancelled_bookings }}</p>
+        </article>
+
+        <article class="stat-card">
+          <h2>Total Booking Value</h2>
+          <p>
+            £{{ stats.total_booking_value.toFixed(2) }}
+          </p>
+        </article>
+
+      </div>
+
+      <section class="admin-bookings">
+
+        <h2>Recent Bookings</h2>
+
+        <p class="section-description">
+          Latest reservations ordered by check-in date.
+        </p>
+
+        @if (recentBookings.length === 0) {
+
+          <p>No bookings found.</p>
+
+        } @else {
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Room</th>
+                  <th>Check-in</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (
+                  booking of recentBookings;
+                  track booking.booking_id
+                ) {
+
+                  <tr>
+
+                    <td>{{ booking.booking_id }}</td>
+
+                    <td>
+                      {{ booking.room_type || 'Room' }}
+                      {{ booking.room_number }}
+                    </td>
+
+                    <td>
+                      {{ booking.reservation.stay.check_in }}
+                    </td>
+
+                    <td>
+                      <span
+                        class="status"
+                        [class.cancelled]="booking.reservation.status === 'cancelled'">
+                        {{ booking.reservation.status }}
+                      </span>
+                    </td>
+
+                    <td>
+                      £{{ booking.payment_summary.pricing.total_price.toFixed(2) }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </section>
+
+</main>

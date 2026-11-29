@@ -17,6 +17,11 @@
       <a routerLink="/account">My Account</a>
       <a routerLink="/my-bookings">My Bookings</a>
 
+    @if (auth.currentUser()?.role === 'admin') {
+      <a routerLink="/admin">Admin Dashboard</a>
+}
+
+
 
       <button
         type="button"

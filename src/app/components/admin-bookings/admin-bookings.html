@@ -1,0 +1,215 @@
+
+<main class="admin-bookings-page">
+
+  <section class="admin-bookings-container">
+
+    <div class="page-heading">
+
+      <div>
+        <h1>Manage Bookings</h1>
+
+        <p>
+          View, search and manage all BookNest reservations.
+        </p>
+      </div>
+
+      <a routerLink="/admin" class="dashboard-link">
+        Back to Dashboard
+      </a>
+
+    </div>
+
+    @if (successMessage) {
+      <p class="admin-success" role="status">
+        {{ successMessage }}
+      </p>
+    }
+
+    @if (errorMessage) {
+      <p class="admin-error" role="alert">
+        {{ errorMessage }}
+      </p>
+    }
+
+    <div class="booking-filters">
+
+      <div class="filter-field">
+
+        <label for="bookingSearch">
+          Search Bookings
+        </label>
+
+        <input
+          id="bookingSearch"
+          type="search"
+          placeholder="Booking ID, room or customer ID"
+          #bookingSearch
+          (input)="searchTerm = bookingSearch.value"
+        />
+
+      </div>
+
+      <div class="filter-field">
+
+        <label for="bookingStatus">
+          Booking Status
+        </label>
+
+        <select
+          id="bookingStatus"
+          #statusSelect
+          (change)="selectedStatus = statusSelect.value">
+
+          <option value="">All Statuses</option>
+
+          @for (status of bookingStatuses; track status) {
+            <option [value]="status">
+              {{ status }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+    @if (isLoading) {
+
+      <p>Loading bookings...</p>
+
+    } @else {
+
+      <div class="booking-counts">
+
+        <span>
+          Total Bookings: {{ bookings.length }}
+        </span>
+
+        <span>
+          Showing: {{ filteredBookings.length }}
+        </span>
+
+      </div>
+
+      @if (filteredBookings.length === 0) {
+
+        <div class="empty-results">
+          <h2>No bookings found</h2>
+          <p>Try changing your search or status filter.</p>
+        </div>
+
+      } @else {
+
+        <div class="bookings-table-wrapper">
+
+          <table class="bookings-table">
+
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Customer ID</th>
+                <th>Room</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Status</th>
+                <th>Total Price</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (
+                booking of filteredBookings;
+                track booking.booking_id
+              ) {
+
+                <tr>
+
+                  <td>
+                    <strong>#{{ booking.booking_id }}</strong>
+                  </td>
+
+                  <td>
+                    {{ booking.user_id }}
+                  </td>
+
+                  <td>
+                    <strong>
+                      {{ booking.room_type || 'Hotel Room' }}
+                    </strong>
+
+                    <div class="room-number">
+                      Room {{ booking.room_number || booking.room_id }}
+                    </div>
+                  </td>
+
+                  <td>
+                    {{ booking.reservation.stay.check_in }}
+                  </td>
+
+                  <td>
+                    {{ booking.reservation.stay.check_out }}
+                  </td>
+
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-confirmed]="booking.reservation.status === 'confirmed'"
+                      [class.status-cancelled]="booking.reservation.status === 'cancelled'">
+
+                      {{ booking.reservation.status }}
+
+                    </span>
+                  </td>
+
+                  <td>
+                    {{ booking.payment_summary.pricing.total_price | currency:'GBP':'symbol':'1.2-2' }}
+                  </td>
+
+                  <td>
+
+                    @if (booking.reservation.status === 'confirmed') {
+
+                      <button
+                        type="button"
+                        class="cancel-button"
+                        (click)="cancelBooking(booking)"
+                        [disabled]="cancellingBookingId !== null">
+
+                        {{
+                          cancellingBookingId === booking.booking_id
+                            ? 'Cancelling...'
+                            : 'Cancel'
+                        }}
+
+                      </button>
+
+                    } @else {
+
+                      <span class="no-action">
+                        —
+                      </span>
+
+                    }
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    }
+
+  </section>
+
+</main>

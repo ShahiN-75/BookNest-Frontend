@@ -17,8 +17,15 @@ import { CreateBooking } from './components/create-booking/create-booking';
 import { authGuard } from './guards/auth-guard';
 
 import { MyBookings } from './components/my-bookings/my-bookings';
-
 import { EditBooking } from './components/edit-booking/edit-booking';
+import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
+import { adminGuard } from './guards/admin-guard';
+import { AdminBookings } from './components/admin-bookings/admin-bookings';
+
+import { AdminRooms } from './components/admin-rooms/admin-rooms';
+
+
+
 
 
 
@@ -61,5 +68,26 @@ export const routes: Routes = [
     component: EditBooking,
     canActivate: [authGuard]
   },
+
+  {
+    path: 'admin',
+    component: AdminDashboard,
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'admin/bookings',
+    component: AdminBookings,
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'admin/rooms',
+    component: AdminRooms,
+    canActivate: [adminGuard]
+  },
+
+
+
 
 ];
