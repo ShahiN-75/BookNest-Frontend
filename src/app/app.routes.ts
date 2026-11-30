@@ -13,36 +13,30 @@ import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { ResetPassword } from './components/reset-password/reset-password';
 
 import { CreateBooking } from './components/create-booking/create-booking';
-
-import { authGuard } from './guards/auth-guard';
-
 import { MyBookings } from './components/my-bookings/my-bookings';
 import { EditBooking } from './components/edit-booking/edit-booking';
+import { WriteReview } from './components/write-review/write-review';
+
 import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
-import { adminGuard } from './guards/admin-guard';
 import { AdminBookings } from './components/admin-bookings/admin-bookings';
-
 import { AdminRooms } from './components/admin-rooms/admin-rooms';
+import { AdminReviews } from './components/admin-reviews/admin-reviews';
+import { AdminAnalytics } from './components/admin-analytics/admin-analytics';
 
-
-
-
-
+import { authGuard } from './guards/auth-guard';
+import { adminGuard } from './guards/admin-guard';
 
 export const routes: Routes = [
 
   { path: '', component: Home },
 
   { path: 'rooms', component: Rooms },
-
   { path: 'rooms/:id', component: RoomDetails },
 
   { path: 'login', component: Login },
-
   { path: 'register', component: Register },
 
   { path: 'forgot-password', component: ForgotPassword },
-
   { path: 'reset-password', component: ResetPassword },
 
   {
@@ -70,6 +64,12 @@ export const routes: Routes = [
   },
 
   {
+    path: 'write-review/:roomId/:bookingId',
+    component: WriteReview,
+    canActivate: [authGuard]
+  },
+
+  {
     path: 'admin',
     component: AdminDashboard,
     canActivate: [adminGuard]
@@ -87,7 +87,16 @@ export const routes: Routes = [
     canActivate: [adminGuard]
   },
 
+  {
+    path: 'admin/reviews',
+    component: AdminReviews,
+    canActivate: [adminGuard]
+  },
 
-
+  {
+    path: 'admin/analytics',
+    component: AdminAnalytics,
+    canActivate: [adminGuard]
+  }
 
 ];

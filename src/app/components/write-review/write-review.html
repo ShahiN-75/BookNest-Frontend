@@ -1,0 +1,265 @@
+
+<main class="write-review-page">
+
+  <div class="review-container">
+
+    <a routerLink="/my-bookings" class="back-link">
+      ← Back to My Bookings
+    </a>
+
+    <section class="review-panel">
+
+      <p class="review-eyebrow">SHARE YOUR EXPERIENCE</p>
+
+      <h1>Write a Review</h1>
+
+      <p class="review-intro">
+        Tell other guests about your stay at BookNest.
+      </p>
+
+      @if (isLoading) {
+
+        <p role="status">
+          Checking your booking details...
+        </p>
+
+      } @else if (isSubmitted) {
+
+        <div class="review-success" role="status">
+
+          <h2>Thank you for your review!</h2>
+
+          <p>
+            Your review was submitted successfully.
+          </p>
+
+          <a
+            [routerLink]="['/rooms', roomId]"
+            class="primary-link">
+            View Room Reviews
+          </a>
+
+        </div>
+
+      } @else if (booking; as selectedBooking) {
+
+        <div class="booking-information">
+
+          <h2>
+            {{ selectedBooking.room_type || 'Hotel Room' }}
+          </h2>
+
+          <p>
+            <strong>Room:</strong>
+            {{ selectedBooking.room_number }}
+          </p>
+
+          <p>
+            <strong>Booking Reference:</strong>
+            {{ selectedBooking.booking_id }}
+          </p>
+
+          <p>
+            <strong>Check-out:</strong>
+            {{ selectedBooking.reservation.stay.check_out }}
+          </p>
+
+          <span class="verified-badge">
+            ✓ Completed Stay
+          </span>
+
+        </div>
+
+        @if (errorMessage) {
+          <p class="review-error" role="alert">
+            {{ errorMessage }}
+          </p>
+        }
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submitReview()"
+          novalidate>
+
+          <h2>Rate Your Stay</h2>
+
+          <p class="form-description">
+            Choose a rating from 1 (Poor) to 5 (Excellent).
+          </p>
+
+          <div class="rating-grid">
+
+            <div class="form-field">
+
+              <label for="overall">
+                Overall Rating
+              </label>
+
+              <select
+                id="overall"
+                formControlName="overall">
+
+                @for (score of ratingOptions; track score) {
+                  <option [ngValue]="score">
+                    {{ score }} / 5
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="cleanliness">
+                Cleanliness
+              </label>
+
+              <select
+                id="cleanliness"
+                formControlName="cleanliness">
+
+                @for (score of ratingOptions; track score) {
+                  <option [ngValue]="score">
+                    {{ score }} / 5
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="comfort">
+                Comfort
+              </label>
+
+              <select
+                id="comfort"
+                formControlName="comfort">
+
+                @for (score of ratingOptions; track score) {
+                  <option [ngValue]="score">
+                    {{ score }} / 5
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="service">
+                Service
+              </label>
+
+              <select
+                id="service"
+                formControlName="service">
+
+                @for (score of ratingOptions; track score) {
+                  <option [ngValue]="score">
+                    {{ score }} / 5
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <h2>Your Feedback</h2>
+
+          <div class="form-field">
+
+            <label for="reviewTitle">
+              Review Title
+            </label>
+
+            <input
+              id="reviewTitle"
+              type="text"
+              formControlName="title"
+              maxlength="150"
+              placeholder="e.g. A comfortable stay"
+            />
+
+            @if (
+              form.controls.title.touched &&
+              form.controls.title.invalid
+            ) {
+              <small class="field-error">
+                A title is required (maximum 150 characters).
+              </small>
+            }
+
+          </div>
+
+          <div class="form-field">
+
+            <label for="reviewComment">
+              Your Experience
+            </label>
+
+            <textarea
+              id="reviewComment"
+              rows="6"
+              formControlName="comment"
+              maxlength="2000"
+              placeholder="Tell us about the room, cleanliness and service...">
+            </textarea>
+
+            <small class="character-count">
+              {{ form.controls.comment.value.length }} / 2000 characters
+            </small>
+
+            @if (
+              form.controls.comment.touched &&
+              form.controls.comment.invalid
+            ) {
+              <small class="field-error">
+                Please enter your feedback (maximum 2000 characters).
+              </small>
+            }
+
+          </div>
+
+          <button
+            type="submit"
+            class="submit-button"
+            [disabled]="isSubmitting || form.invalid">
+
+            {{
+              isSubmitting
+                ? 'Submitting Review...'
+                : 'Submit Review'
+            }}
+
+          </button>
+
+        </form>
+
+      } @else {
+
+        <div class="review-error" role="alert">
+
+          <p>
+            {{ errorMessage || 'Review unavailable.' }}
+          </p>
+
+          <a routerLink="/my-bookings">
+            Return to My Bookings
+          </a>
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</main>

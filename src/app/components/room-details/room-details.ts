@@ -2,10 +2,12 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Room, RoomDataService } from '../../services/room-data';
+import { RoomReviews } from '../room-reviews/room-reviews';
+
 
 @Component({
   selector: 'app-room-details',
-  imports: [RouterLink],
+  imports: [RouterLink, RoomReviews],
   templateUrl: './room-details.html',
   styleUrl: './room-details.css'
 })

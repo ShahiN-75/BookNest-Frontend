@@ -1,0 +1,303 @@
+
+<main class="admin-reviews-page">
+
+  <div class="admin-reviews-container">
+
+    <div class="page-top">
+      <div>
+        <p class="eyebrow">BOOKNEST ADMINISTRATION</p>
+        <h1>Review Management</h1>
+        <p class="page-description">
+          Monitor customer feedback and manage hotel reviews.
+        </p>
+      </div>
+
+      <a routerLink="/admin" class="dashboard-link">
+        ← Admin Dashboard
+      </a>
+    </div>
+
+    <!-- Review statistics -->
+    <section class="review-stats" aria-label="Review statistics">
+
+      <div class="stat-card">
+        <span>Total Reviews</span>
+        <strong>{{ totalReviews }}</strong>
+        <small>All customer feedback</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Published</span>
+        <strong>{{ publishedReviews }}</strong>
+        <small>Visible to customers</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Average Rating</span>
+        <strong>{{ averageRating.toFixed(1) }}/5</strong>
+        <small>Published review average</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Low Ratings</span>
+        <strong>{{ lowRatingReviews }}</strong>
+        <small>Rated 1 or 2 stars</small>
+      </div>
+
+    </section>
+
+    @if (successMessage) {
+      <div class="alert success-alert" role="status">
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="alert error-alert" role="alert">
+        {{ errorMessage }}
+
+        @if (isLoading === false && reviews.length === 0) {
+          <button
+            type="button"
+            (click)="loadReviews()">
+            Retry
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Search and filters -->
+    <section class="filter-panel">
+
+      <div class="filter-heading">
+        <h2>Customer Reviews</h2>
+
+        <button
+          type="button"
+          class="refresh-button"
+          (click)="loadReviews()"
+          [disabled]="isLoading">
+          Refresh Reviews
+        </button>
+      </div>
+
+      <div class="filter-grid">
+
+        <div class="filter-field search-field">
+          <label for="reviewSearch">Search Reviews</label>
+
+          <input
+            id="reviewSearch"
+            type="search"
+            placeholder="Search ID, room, customer or feedback"
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+
+        <div class="filter-field">
+          <label for="statusFilter">Status</label>
+
+          <select
+            id="statusFilter"
+            [(ngModel)]="statusFilter">
+
+            <option value="all">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="other">Other Statuses</option>
+
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="ratingFilter">Rating</label>
+
+          <select
+            id="ratingFilter"
+            [(ngModel)]="ratingFilter">
+
+            <option value="all">All Ratings</option>
+            <option value="high">4–5 Stars</option>
+            <option value="low">1–2 Stars</option>
+
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="clear-button"
+          (click)="clearFilters()">
+          Clear Filters
+        </button>
+
+      </div>
+
+      <p class="results-count">
+        Showing {{ filteredReviews.length }} of
+        {{ totalReviews }} reviews
+      </p>
+
+    </section>
+
+    @if (isLoading) {
+
+      <div class="empty-state" role="status">
+        Loading customer reviews...
+      </div>
+
+    } @else if (totalReviews === 0 && !errorMessage) {
+
+      <div class="empty-state">
+        <h3>No Reviews Found</h3>
+
+        <p>
+          Customer reviews will appear here
+          after guests submit their feedback.
+        </p>
+      </div>
+
+    } @else if (filteredReviews.length === 0) {
+
+      <div class="empty-state">
+        <h3>No Matching Reviews</h3>
+
+        <p>Try changing your search or filters.</p>
+
+        <button
+          type="button"
+          class="clear-button"
+          (click)="clearFilters()">
+          Clear Filters
+        </button>
+      </div>
+
+    } @else {
+
+      <div class="reviews-list">
+
+        @for (review of filteredReviews; track review.review_id) {
+
+          <article class="admin-review-card">
+
+            <div class="review-card-header">
+
+              <div>
+                <span class="review-id">
+                  REVIEW #{{ review.review_id }}
+                </span>
+
+                <h3>
+                  {{ review.review_details.feedback.title }}
+                </h3>
+              </div>
+
+              <span
+                class="status-badge"
+                [class.published]="
+                  review.review_management.status === 'published'
+                ">
+                {{ review.review_management.status }}
+              </span>
+
+            </div>
+
+            <div class="review-metadata">
+
+              <span>
+                <strong>Room:</strong>
+                #{{ review.room_id }}
+              </span>
+
+              <span>
+                <strong>Customer:</strong>
+                #{{ review.user_id }}
+              </span>
+
+              <span>
+                <strong>Booking:</strong>
+                #{{ review.booking_id }}
+              </span>
+
+              <span>
+                <strong>Submitted:</strong>
+                {{
+                  review.review_management.created_at
+                  | date:'mediumDate'
+                }}
+              </span>
+
+            </div>
+
+            <div class="rating-overview">
+              <span class="review-stars">
+                {{ getStars(review.review_details.rating.overall) }}
+              </span>
+
+              <strong>
+                {{ review.review_details.rating.overall }}/5
+              </strong>
+            </div>
+
+            <p class="review-comment">
+              {{ review.review_details.feedback.comment }}
+            </p>
+
+            <div class="rating-categories">
+
+              <span>
+                Cleanliness
+                <strong>
+                  {{ review.review_details.rating.categories.cleanliness }}/5
+                </strong>
+              </span>
+
+              <span>
+                Comfort
+                <strong>
+                  {{ review.review_details.rating.categories.comfort }}/5
+                </strong>
+              </span>
+
+              <span>
+                Service
+                <strong>
+                  {{ review.review_details.rating.categories.service }}/5
+                </strong>
+              </span>
+
+            </div>
+
+            <div class="review-footer">
+
+              <a
+                [routerLink]="['/rooms', review.room_id]"
+                class="view-room-link">
+                View Room
+              </a>
+
+              <button
+                type="button"
+                class="delete-button"
+                (click)="deleteReview(review)"
+                [disabled]="deletingReviewId !== null">
+
+                {{
+                  deletingReviewId === review.review_id
+                    ? 'Deleting...'
+                    : 'Delete Review'
+                }}
+
+              </button>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+
+</main>

@@ -90,3 +90,39 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Modern BookNest navigation typography */
+
+.navbar,
+.navbar a,
+.navbar button {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.navbar .navbar-brand a {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.navbar .navbar-links a,
+.navbar .navbar-links .nav-logout {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.navbar .navbar-links a:hover {
+  color: #f5d195;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .navbar .navbar-links {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}

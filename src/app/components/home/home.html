@@ -1,18 +1,400 @@
-<main>
-  <section>
-    <h2>Welcome to BookNest</h2>
-    <p>
-      Find a comfortable room and manage your
-      hotel reservations in one place.
-    </p>
+
+<main class="bn-home">
+
+  <!-- HERO SECTION -->
+  <section class="bn-hero">
+
+    <div class="bn-container bn-hero-content">
+
+      <p class="bn-eyebrow">
+        WELCOME TO BOOKNEST
+      </p>
+
+      <h1>
+        Your next stay,
+        <span>beautifully simple.</span>
+      </h1>
+
+      <p class="bn-hero-description">
+        Discover comfortable rooms, compare prices and
+        create your next hotel reservation with ease.
+      </p>
+
+      <div class="bn-hero-actions">
+
+        <a routerLink="/rooms" class="bn-btn bn-btn-primary">
+          Explore Our Rooms
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a routerLink="/my-bookings" class="bn-btn bn-btn-outline">
+          My Bookings
+        </a>
+
+      </div>
+
+      <div class="bn-hero-caption">
+        Find a room that fits your stay.
+      </div>
+
+    </div>
+
   </section>
 
-  <section>
-    <h2>Explore Our Services</h2>
-    <p>Browse Rooms | Make Reservations | Manage Bookings</p>
+  <!-- ROOM FINDER -->
+  <section class="bn-container bn-search-section">
+
+    <div class="bn-search-panel">
+
+      <div class="bn-search-heading">
+        <span class="bn-search-icon" aria-hidden="true">⌕</span>
+
+        <div>
+          <h2>Find your perfect room</h2>
+          <p>Start with the room type and number of guests.</p>
+        </div>
+      </div>
+
+      <div class="bn-search-controls">
+
+        <div class="bn-form-field">
+
+          <label for="homeRoomType">Room Type</label>
+
+          <select
+            id="homeRoomType"
+            name="homeRoomType"
+            [(ngModel)]="selectedRoomType">
+
+            <option value="">All Room Types</option>
+
+            @for (type of roomTypes; track type) {
+              <option [value]="type">
+                {{ type }}
+              </option>
+            }
+
+          </select>
+
+        </div>
+
+        <div class="bn-form-field">
+
+          <label for="homeGuests">Guests</label>
+
+          <select
+            id="homeGuests"
+            name="homeGuests"
+            [(ngModel)]="selectedGuests">
+
+            <option [ngValue]="1">1 Guest</option>
+            <option [ngValue]="2">2 Guests</option>
+            <option [ngValue]="3">3 Guests</option>
+            <option [ngValue]="4">4 Guests</option>
+            <option [ngValue]="5">5 Guests</option>
+            <option [ngValue]="6">6 Guests</option>
+
+          </select>
+
+        </div>
+
+        <button
+          type="button"
+          class="bn-search-button"
+          [disabled]="isLoading || !!errorMessage"
+          (click)="searchRooms()">
+
+          Find Rooms
+          <span aria-hidden="true">→</span>
+
+        </button>
+
+      </div>
+
+      <p class="bn-search-note">
+        Exact date availability is checked during booking.
+      </p>
+
+    </div>
+
   </section>
+
+  <!-- FEATURED ROOMS -->
+  <section
+    class="bn-featured-section bn-container"
+    id="featured-rooms">
+
+    <div class="bn-section-heading">
+
+      <div>
+        <p class="bn-section-label">YOUR STAY STARTS HERE</p>
+
+        <h2>
+          {{ hasSearched ? 'Matching Rooms' : 'Rooms worth discovering' }}
+        </h2>
+
+        <p>
+          @if (hasSearched) {
+            {{ matchingCount }} rooms match your selected filters.
+          } @else {
+            Thoughtfully selected room categories from BookNest.
+          }
+        </p>
+      </div>
+
+      <a routerLink="/rooms" class="bn-text-link">
+        View All Rooms
+        <span aria-hidden="true">→</span>
+      </a>
+
+    </div>
+
+    @if (hasSearched) {
+
+      <button
+        type="button"
+        class="bn-clear-button"
+        (click)="clearSearch()">
+        Clear Search
+      </button>
+
+    }
+
+    @if (isLoading) {
+
+      <p class="bn-feedback" role="status">
+        Loading rooms from BookNest...
+      </p>
+
+    } @else if (errorMessage) {
+
+      <div class="bn-feedback" role="alert">
+        <p>{{ errorMessage }}</p>
+        <a routerLink="/rooms">Try the Rooms page</a>
+      </div>
+
+    } @else if (displayedRooms.length === 0) {
+
+      <div class="bn-feedback">
+
+        <h3>No matching rooms</h3>
+
+        <p>
+          Try another room type or reduce the number of guests.
+        </p>
+
+        <button
+          type="button"
+          class="bn-clear-button"
+          (click)="clearSearch()">
+          Show Featured Rooms
+        </button>
+
+      </div>
+
+    } @else {
+
+      <div class="bn-room-grid">
+
+        @for (room of displayedRooms; track room.room_id) {
+
+          <article class="bn-room-card">
+
+            <div class="bn-room-image-wrap">
+
+              <img
+                [src]="getRoomImage(room.room_type)"
+                [alt]="'Representative ' + room.room_type + ' room interior'"
+                loading="lazy"
+              />
+
+              <span class="bn-room-tag">
+                {{ room.room_type }}
+              </span>
+
+            </div>
+
+            <div class="bn-room-content">
+
+              <div class="bn-room-heading">
+
+                <div>
+                  <h3>{{ room.room_type }}</h3>
+
+                  <p class="bn-room-number">
+                    Room {{ room.room_number }}
+                  </p>
+                </div>
+
+                <span class="bn-room-capacity">
+                  Up to
+                  {{ room.room_information.occupancy.maximum_guests }}
+                  guests
+                </span>
+
+              </div>
+
+              <p class="bn-room-description">
+                {{
+                  room.room_information.description ||
+                  'Explore this comfortable BookNest room.'
+                }}
+              </p>
+
+              <div class="bn-room-bottom">
+
+                <div class="bn-room-price">
+
+                  @if (getRoomPrice(room); as price) {
+
+                    <strong>£{{ price.toFixed(2) }}</strong>
+                    <span>/ night</span>
+
+                  } @else {
+
+                    <span>Price on request</span>
+
+                  }
+
+                </div>
+
+                <a
+                  [routerLink]="['/rooms', room.room_id]"
+                  class="bn-room-link"
+                  [attr.aria-label]="'View details for ' + room.room_type + ', room ' + room.room_number">
+                  View Details
+                  <span aria-hidden="true">→</span>
+                </a>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+      <p class="bn-photo-note">
+        Room photographs are representative of each category.
+        Prices and room information come from BookNest.
+      </p>
+
+    }
+
+  </section>
+
+  <!-- WHY BOOKNEST -->
+  <section class="bn-benefits-section">
+
+    <div class="bn-container">
+
+      <div class="bn-benefits-heading">
+        <p class="bn-section-label">WHY BOOKNEST?</p>
+
+        <h2>Everything you need for a simpler stay.</h2>
+
+        <p>
+          From choosing the right room to managing your
+          reservation, BookNest keeps things straightforward.
+        </p>
+      </div>
+
+      <div class="bn-benefits-grid">
+
+        <article class="bn-benefit-card">
+
+          <span class="bn-benefit-number">01</span>
+
+          <h3>Explore with confidence</h3>
+
+          <p>
+            Compare room categories, guest capacity,
+            nightly rates and amenities before booking.
+          </p>
+
+        </article>
+
+        <article class="bn-benefit-card">
+
+          <span class="bn-benefit-number">02</span>
+
+          <h3>Book in a few steps</h3>
+
+          <p>
+            Select your room, choose your stay dates
+            and review your booking total.
+          </p>
+
+        </article>
+
+        <article class="bn-benefit-card">
+
+          <span class="bn-benefit-number">03</span>
+
+          <h3>Manage your reservations</h3>
+
+          <p>
+            Sign in to review your bookings, update
+            eligible stays or cancel a reservation.
+          </p>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FINAL CALL TO ACTION -->
+  <section class="bn-final-section">
+
+    <div class="bn-container bn-final-content">
+
+      <p class="bn-eyebrow">READY FOR YOUR NEXT STAY?</p>
+
+      <h2>Make room for something memorable.</h2>
+
+      <p>
+        Explore our room collection and find the right
+        space for your next visit.
+      </p>
+
+      <a routerLink="/rooms" class="bn-btn bn-btn-primary">
+        Browse All Rooms
+        <span aria-hidden="true">→</span>
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bn-footer">
+
+    <div class="bn-container bn-footer-content">
+
+      <div>
+        <strong>BookNest</strong>
+        <p>Hotel Room & Booking Management</p>
+      </div>
+
+      <div class="bn-footer-links">
+
+        <a routerLink="/">Home</a>
+        <a routerLink="/rooms">Rooms</a>
+        <a routerLink="/my-bookings">My Bookings</a>
+
+      </div>
+
+      <p class="bn-copyright">
+        © 2026 BookNest
+      </p>
+
+    </div>
+
+  </footer>
+
 </main>
-
-<footer>
-  <p>&copy; 2026 BookNest. All rights reserved.</p>
-</footer>

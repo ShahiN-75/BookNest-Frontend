@@ -105,13 +105,14 @@
               £{{ booking.payment_summary.pricing.total_price.toFixed(2) }}
             </p>
 
+            <!-- Confirmed bookings can be edited or cancelled -->
             @if (booking.reservation.status === 'confirmed') {
 
-                <a
+              <a
                 [routerLink]="['/edit-booking', booking.booking_id]"
                 class="edit-booking-link">
                 Edit Booking
-                </a>
+              </a>
 
               <button
                 type="button"
@@ -126,6 +127,24 @@
                 }}
 
               </button>
+
+            }
+
+            <!-- Completed stays can be reviewed -->
+            @if (
+              booking.reservation.status === 'completed' &&
+              booking.room_id
+            ) {
+
+              <a
+                [routerLink]="[
+                  '/write-review',
+                  booking.room_id,
+                  booking.booking_id
+                ]"
+                class="edit-booking-link">
+                ★ Write Review
+              </a>
 
             }
 

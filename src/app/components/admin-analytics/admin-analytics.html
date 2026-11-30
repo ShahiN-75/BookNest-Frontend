@@ -1,0 +1,614 @@
+
+<main class="analytics-page">
+
+  <div class="analytics-container">
+
+    <!-- Page heading -->
+    <header class="analytics-header">
+
+      <div>
+        <p class="eyebrow">BOOKNEST ADMINISTRATION</p>
+
+        <h1>Analytics & Reports</h1>
+
+        <p class="page-subtitle">
+          Monitor hotel performance, occupancy,
+          reservations and room utilisation.
+        </p>
+      </div>
+
+      <a routerLink="/admin" class="back-link">
+        ← Admin Dashboard
+      </a>
+
+    </header>
+
+    <!-- Reporting month -->
+    <section class="date-panel">
+
+      <div>
+        <h2>Reporting Period</h2>
+        <p>Choose a month to view hotel performance.</p>
+      </div>
+
+      <div class="date-actions">
+
+        <div class="month-field">
+          <label for="reportMonth">Select Month</label>
+
+          <input
+            id="reportMonth"
+            type="month"
+            [(ngModel)]="selectedMonth"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="loadReports()"
+          [disabled]="isLoading">
+
+          {{ isLoading ? 'Loading...' : 'Apply Month' }}
+
+        </button>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="loadReports()"
+          [disabled]="isLoading">
+
+          Refresh
+
+        </button>
+
+      </div>
+
+    </section>
+
+    @if (isLoading) {
+
+      <div class="state-panel" role="status">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <h2>Loading Analytics</h2>
+        <p>Retrieving your latest BookNest reports...</p>
+      </div>
+
+    } @else if (errorMessage) {
+
+      <div class="state-panel error-panel" role="alert">
+
+        <h2>Unable to Load Reports</h2>
+
+        <p>{{ errorMessage }}</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="loadReports()">
+
+          Try Again
+
+        </button>
+
+      </div>
+
+    } @else if (report; as data) {
+
+      <div class="report-heading">
+
+        <div>
+          <p class="eyebrow">MONTHLY PERFORMANCE</p>
+
+          <h2>{{ selectedMonthLabel }}</h2>
+        </div>
+
+        <span class="last-updated">
+          Updated {{ lastUpdated }}
+        </span>
+
+      </div>
+
+      <!-- Main KPI cards -->
+      <section
+        class="kpi-grid"
+        aria-label="Hotel performance indicators">
+
+        <article class="kpi-card">
+          <div class="kpi-icon">%</div>
+
+          <span class="kpi-label">
+            Room Occupancy
+          </span>
+
+          <strong class="kpi-number">
+            {{ data.occupancy.occupancy_rate | number:'1.1-1' }}%
+          </strong>
+
+          <p>
+            {{ data.occupancy.occupied_room_nights }}
+            occupied room-nights
+          </p>
+
+          <span class="period-label">Selected Month</span>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon">£</div>
+
+          <span class="kpi-label">
+            Monthly Booking Value
+          </span>
+
+          <strong class="kpi-number">
+            {{
+              data.revenue.total_booking_revenue
+              | currency:data.revenue.currency:'symbol':'1.2-2'
+            }}
+          </strong>
+
+          <p>
+            {{ data.revenue.total_bookings }}
+            bookings contributing to the month
+          </p>
+
+          <span class="period-label">Selected Month</span>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon">▦</div>
+
+          <span class="kpi-label">
+            Available Room-Nights
+          </span>
+
+          <strong class="kpi-number">
+            {{ data.occupancy.available_room_nights }}
+          </strong>
+
+          <p>
+            {{ data.occupancy.total_rooms }}
+            rooms ×
+            {{ data.occupancy.days_in_month }}
+            days
+          </p>
+
+          <span class="period-label">Selected Month</span>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon">◷</div>
+
+          <span class="kpi-label">
+            Average Length of Stay
+          </span>
+
+          <strong class="kpi-number">
+            {{
+              data.averageStay.average_length_of_stay
+              | number:'1.1-2'
+            }}
+            <small>nights</small>
+          </strong>
+
+          <p>
+            {{ data.averageStay.total_active_bookings }}
+            active bookings
+          </p>
+
+          <span class="period-label">All Time</span>
+        </article>
+
+      </section>
+
+      <!-- Occupancy and booking overview -->
+      <div class="insights-grid">
+
+        <section class="analytics-panel">
+
+          <div class="panel-heading">
+            <div>
+              <h2>Occupancy Overview</h2>
+
+              <p>
+                Occupied room-nights for
+                {{ selectedMonthLabel }}
+              </p>
+            </div>
+          </div>
+
+          <div class="occupancy-summary">
+
+            <strong>
+              {{
+                data.occupancy.occupancy_rate
+                | number:'1.1-1'
+              }}%
+            </strong>
+
+            <span>Monthly Occupancy</span>
+
+          </div>
+
+          <div
+            class="progress-track"
+            role="progressbar"
+            [attr.aria-valuenow]="data.occupancy.occupancy_rate"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Monthly room occupancy">
+
+            <div
+              class="progress-fill"
+              [style.width.%]="safePercentage(
+                data.occupancy.occupancy_rate
+              )">
+            </div>
+
+          </div>
+
+          <div class="occupancy-details">
+
+            <div>
+              <span>Occupied Nights</span>
+
+              <strong>
+                {{ data.occupancy.occupied_room_nights }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Available Room-Nights</span>
+
+              <strong>
+                {{ data.occupancy.available_room_nights }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Rooms in Inventory</span>
+
+              <strong>
+                {{ data.occupancy.total_rooms }}
+              </strong>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="analytics-panel">
+
+          <div class="panel-heading">
+            <div>
+              <h2>Booking Overview</h2>
+              <p>All-time reservation statistics</p>
+            </div>
+          </div>
+
+          <div class="booking-summary-grid">
+
+            <div>
+              <span>Total Bookings</span>
+              <strong>
+                {{ data.statistics.total_bookings }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Confirmed</span>
+              <strong>
+                {{ data.statistics.confirmed_bookings }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Cancelled</span>
+              <strong>
+                {{ data.statistics.cancelled_bookings }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Cancellation Rate</span>
+              <strong>
+                {{
+                  data.statistics.cancellation_rate
+                  | number:'1.1-2'
+                }}%
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="booking-value">
+
+            <span>Total Active Booking Value</span>
+
+            <strong>
+              {{
+                data.statistics.total_booking_value
+                | currency:'GBP':'symbol':'1.2-2'
+              }}
+            </strong>
+
+            <small>
+              Excludes cancelled and no-show bookings.
+            </small>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- Top-performing rooms -->
+      <section class="analytics-panel top-rooms-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <h2>Top 5 Rooms by Utilisation</h2>
+
+            <p>
+              Highest utilisation rates in
+              {{ selectedMonthLabel }}
+            </p>
+          </div>
+
+        </div>
+
+        @if (topRooms.length === 0) {
+
+          <p class="empty-message">
+            No room utilisation data available.
+          </p>
+
+        } @else {
+
+          <div class="top-room-list">
+
+            @for (room of topRooms; track room.room_id) {
+
+              <div class="top-room-row">
+
+                <div class="top-room-heading">
+
+                  <div>
+                    <strong>Room {{ room.room_number }}</strong>
+
+                    <span>{{ room.room_type }}</span>
+                  </div>
+
+                  <strong class="top-room-percentage">
+                    {{
+                      room.utilisation_rate
+                      | number:'1.1-1'
+                    }}%
+                  </strong>
+
+                </div>
+
+                <div
+                  class="progress-track small-track"
+                  role="progressbar"
+                  [attr.aria-label]="
+                    'Room ' + room.room_number +
+                    ' utilisation'
+                  "
+                  [attr.aria-valuenow]="room.utilisation_rate"
+                  aria-valuemin="0"
+                  aria-valuemax="100">
+
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="safePercentage(
+                      room.utilisation_rate
+                    )">
+                  </div>
+
+                </div>
+
+                <small>
+                  {{ room.booked_nights }}
+                  booked nights
+                </small>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- Detailed utilisation report -->
+      <section class="analytics-panel utilisation-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Room Utilisation Report</h2>
+
+            <p>
+              Performance of every room during
+              {{ selectedMonthLabel }}
+            </p>
+          </div>
+        </div>
+
+        <div class="table-filters">
+
+          <div class="search-field">
+
+            <label for="roomAnalyticsSearch">
+              Search Rooms
+            </label>
+
+            <input
+              id="roomAnalyticsSearch"
+              type="search"
+              placeholder="Room number or room type"
+              [(ngModel)]="roomSearch"
+            />
+
+          </div>
+
+          <div class="sort-field">
+
+            <label for="roomAnalyticsSort">
+              Sort By
+            </label>
+
+            <select
+              id="roomAnalyticsSort"
+              [(ngModel)]="sortBy">
+
+              <option value="utilisation">
+                Highest Utilisation
+              </option>
+
+              <option value="nights">
+                Most Booked Nights
+              </option>
+
+              <option value="room">
+                Room Number
+              </option>
+
+            </select>
+
+          </div>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="clearRoomSearch()">
+            Clear
+          </button>
+
+        </div>
+
+        <p class="table-count">
+          Showing {{ visibleRooms.length }}
+          of {{ filteredRooms.length }} matching rooms
+        </p>
+
+        @if (filteredRooms.length === 0) {
+
+          <div class="table-empty">
+            No rooms match your search.
+          </div>
+
+        } @else {
+
+          <div class="table-scroll">
+
+            <table class="rooms-table">
+
+              <thead>
+                <tr>
+                  <th scope="col">Room</th>
+                  <th scope="col">Room Type</th>
+                  <th scope="col">Bookings</th>
+                  <th scope="col">Booked Nights</th>
+                  <th scope="col">Available Nights</th>
+                  <th scope="col">Utilisation</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (room of visibleRooms; track room.room_id) {
+
+                  <tr>
+
+                    <td>
+                      <a
+                        [routerLink]="['/rooms', room.room_id]"
+                        class="room-link">
+
+                        Room {{ room.room_number }}
+
+                      </a>
+                    </td>
+
+                    <td>{{ room.room_type }}</td>
+
+                    <td>{{ room.total_bookings }}</td>
+
+                    <td>{{ room.booked_nights }}</td>
+
+                    <td>{{ room.available_nights }}</td>
+
+                    <td>
+
+                      <div class="table-utilisation">
+
+                        <div class="mini-track">
+
+                          <div
+                            class="mini-fill"
+                            [style.width.%]="safePercentage(
+                              room.utilisation_rate
+                            )">
+                          </div>
+
+                        </div>
+
+                        <strong>
+                          {{
+                            room.utilisation_rate
+                            | number:'1.1-1'
+                          }}%
+                        </strong>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          @if (filteredRooms.length > 10) {
+
+            <button
+              type="button"
+              class="show-more-button"
+              (click)="showAllRooms = !showAllRooms">
+
+              {{
+                showAllRooms
+                  ? 'Show Fewer Rooms'
+                  : 'View All Rooms'
+              }}
+
+            </button>
+
+          }
+
+        }
+
+      </section>
+
+      <p class="analytics-footnote">
+        Booking revenue represents calculated reservation value,
+        not confirmed payments or profit. Monthly metrics use
+        the selected reporting month; average stay and overall
+        booking statistics cover all available booking records.
+      </p>
+
+    }
+
+  </div>
+
+</main>

@@ -1,36 +1,758 @@
 
-:host {
+/* BOOKNEST HOMEPAGE */
+
+.bn-home {
+  background: #f7f9fc;
+  color: #17324d;
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow: hidden;
+}
+
+.bn-home * {
+  box-sizing: border-box;
+}
+
+.bn-container {
+  width: min(1180px, calc(100% - 48px));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* HERO */
+
+.bn-hero {
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(11, 29, 46, 0.94) 0%,
+      rgba(11, 29, 46, 0.80) 36%,
+      rgba(11, 29, 46, 0.25) 100%
+    ),
+    url("/images/rooms/suite.jpg") center / cover no-repeat;
+  position: relative;
+}
+
+.bn-hero-content {
+  padding-top: 80px;
+  padding-bottom: 115px;
+  position: relative;
+  z-index: 1;
+}
+
+.bn-eyebrow {
+  font-size: 13px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  color: #f5d195;
+  margin: 0 0 24px;
+}
+
+.bn-hero h1 {
+  max-width: 760px;
+  font-size: clamp(46px, 6vw, 82px);
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+  color: white;
+  font-weight: 800;
+  margin: 0 0 25px;
+}
+
+.bn-hero h1 span {
   display: block;
-  min-height: 100vh;
-  background-color: #f5f7fb;
-  font-family: Arial, sans-serif;
-  color: #263238;
+  color: #f5d195;
 }
 
-main {
-  max-width: 1000px;
-  margin: 40px auto;
-  padding: 0 20px;
+.bn-hero-description {
+  max-width: 540px;
+  color: #e5eaf0;
+  font-size: 19px;
+  line-height: 1.75;
+  margin-bottom: 32px;
 }
 
-section {
-  background-color: white;
-  padding: 30px;
-  margin-bottom: 25px;
-  border-radius: 10px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+.bn-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 
-section h2 {
+.bn-btn {
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-radius: 9px;
+  padding: 14px 24px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bn-btn:hover {
+  transform: translateY(-2px);
+}
+
+.bn-btn-primary {
+  background: #f5d195;
   color: #17324d;
 }
 
-section p {
-  line-height: 1.7;
+.bn-btn-primary:hover {
+  background: #ffdfab;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
 }
 
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #667788;
+.bn-btn-outline {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
+
+.bn-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.bn-hero-caption {
+  color: #d5dde6;
+  font-size: 14px;
+  margin-top: 32px;
+}
+
+/* ROOM FINDER */
+
+.bn-search-section {
+  position: relative;
+  z-index: 3;
+  margin-top: -55px;
+}
+
+.bn-search-panel {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: 0 20px 55px rgba(23, 50, 77, 0.14);
+  border: 1px solid #eef2f6;
+}
+
+.bn-search-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.bn-search-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #eaf2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 35px;
+  font-weight: bold;
+  color: #17324d;
+}
+
+.bn-search-heading h2 {
+  margin: 0 0 5px;
+  font-size: 23px;
+  letter-spacing: -0.5px;
+}
+
+.bn-search-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.bn-search-controls {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 16px;
+  align-items: end;
+}
+
+.bn-form-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bn-form-field select {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 15px;
+  border: 1px solid #d6e0e9;
+  background: #f8fafc;
+  color: #17324d;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.bn-form-field select:focus {
+  outline: 3px solid rgba(39, 115, 153, 0.18);
+  border-color: #2876a3;
+}
+
+.bn-search-button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 8px;
+  background: #17324d;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  transition: background 0.2s ease;
+}
+
+.bn-search-button:hover:not(:disabled) {
+  background: #285477;
+}
+
+.bn-search-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bn-search-note {
+  color: #64748b;
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+
+/* FEATURED ROOMS */
+
+.bn-featured-section {
+  padding-top: 92px;
+  padding-bottom: 105px;
+  scroll-margin-top: 35px;
+}
+
+.bn-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 34px;
+}
+
+.bn-section-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  color: #aa8048;
+  margin: 0 0 13px;
+}
+
+.bn-section-heading h2,
+.bn-benefits-heading h2 {
+  font-size: clamp(29px, 3vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -1px;
+  margin: 0 0 14px;
+}
+
+.bn-section-heading p,
+.bn-benefits-heading > p:last-child {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #64748b;
+  margin: 0;
+}
+
+.bn-text-link {
+  color: #17324d;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  padding-bottom: 5px;
+}
+
+.bn-text-link:hover {
+  color: #2876a3;
+}
+
+.bn-clear-button {
+  background: transparent;
+  color: #17324d;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font: inherit;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.bn-clear-button:hover {
+  background: #eaf2f7;
+}
+
+.bn-room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.bn-room-card {
+  background: white;
+  border: 1px solid #e6edf3;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(23, 50, 77, 0.06);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.bn-room-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 35px rgba(23, 50, 77, 0.13);
+}
+
+.bn-room-image-wrap {
+  position: relative;
+  height: 240px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.bn-room-image-wrap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.bn-room-card:hover .bn-room-image-wrap img {
+  transform: scale(1.04);
+}
+
+.bn-room-tag {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #17324d;
+  padding: 8px 13px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bn-room-content {
+  padding: 24px;
+}
+
+.bn-room-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+}
+
+.bn-room-heading h3 {
+  margin: 0 0 7px;
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+
+.bn-room-number {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.bn-room-capacity {
+  color: #527087;
+  background: #edf5f9;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+.bn-room-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 19px 0 23px;
+  min-height: 72px;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+
+.bn-room-bottom {
+  border-top: 1px solid #edf2f6;
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bn-room-price strong {
+  color: #17324d;
+  font-size: 23px;
+}
+
+.bn-room-price span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.bn-room-link {
+  color: #176c94;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bn-room-link:hover {
+  text-decoration: underline;
+}
+
+.bn-photo-note {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 24px;
+}
+
+.bn-feedback {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+/* BENEFITS */
+
+.bn-benefits-section {
+  background: #edf3f7;
+  padding: 95px 0;
+}
+
+.bn-benefits-heading {
+  max-width: 680px;
+  margin-bottom: 38px;
+}
+
+.bn-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.bn-benefit-card {
+  background: #ffffff;
+  padding: 34px 30px;
+  border-radius: 14px;
+  border: 1px solid #e3ebf1;
+}
+
+.bn-benefit-number {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  background: #f9edd9;
+  color: #946a34;
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+
+.bn-benefit-card h3 {
+  font-size: 20px;
+  margin: 0 0 15px;
+  letter-spacing: -0.4px;
+}
+
+.bn-benefit-card p {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* FINAL CALL TO ACTION */
+
+.bn-final-section {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(11, 29, 46, 0.96),
+      rgba(11, 29, 46, 0.75)
+    ),
+    url("/images/rooms/family-room.jpg") center / cover;
+}
+
+.bn-final-content {
+  padding-top: 95px;
+  padding-bottom: 100px;
+  text-align: center;
+  color: white;
+}
+
+.bn-final-content h2 {
+  max-width: 750px;
+  margin: 0 auto 20px;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.bn-final-content > p:not(.bn-eyebrow) {
+  color: #dce5ed;
+  font-size: 17px;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+.bn-final-content .bn-btn {
+  margin: 0 auto;
+}
+
+/* FOOTER */
+
+.bn-footer {
+  background: #10283d;
+  color: #ffffff;
+  padding: 45px 0;
+}
+
+.bn-footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.bn-footer strong {
+  font-size: 24px;
+}
+
+.bn-footer p {
+  color: #b4c3cf;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.bn-footer-links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.bn-footer-links a {
+  color: #e2eaf2;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.bn-footer-links a:hover {
+  color: #f5d195;
+}
+
+.bn-copyright {
+  white-space: nowrap;
+}
+
+/* ACCESSIBILITY */
+
+.bn-home a:focus-visible,
+.bn-home button:focus-visible {
+  outline: 3px solid #d5a55e;
+  outline-offset: 4px;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+
+  .bn-search-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bn-search-button {
+    grid-column: 1 / -1;
+  }
+
+  .bn-room-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bn-benefits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+  .bn-container {
+    width: calc(100% - 32px);
+  }
+
+  .bn-hero {
+    min-height: 540px;
+    background-position: 60% center;
+  }
+
+  .bn-hero-content {
+    padding-top: 62px;
+    padding-bottom: 92px;
+  }
+
+  .bn-hero h1 {
+    font-size: clamp(37px, 10vw, 51px);
+    letter-spacing: -1.5px;
+  }
+
+  .bn-hero-description {
+    font-size: 16px;
+  }
+
+  .bn-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bn-search-section {
+    margin-top: -25px;
+  }
+
+  .bn-search-panel {
+    padding: 22px 18px;
+  }
+
+  .bn-search-heading h2 {
+    font-size: 20px;
+  }
+
+  .bn-search-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .bn-search-button {
+    grid-column: auto;
+  }
+
+  .bn-featured-section {
+    padding-top: 65px;
+    padding-bottom: 70px;
+  }
+
+  .bn-section-heading {
+    display: block;
+  }
+
+  .bn-text-link {
+    display: inline-block;
+    margin-top: 18px;
+  }
+
+  .bn-room-grid,
+  .bn-benefits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bn-room-image-wrap {
+    height: 230px;
+  }
+
+  .bn-benefits-section {
+    padding: 65px 0;
+  }
+
+  .bn-final-content {
+    padding-top: 70px;
+    padding-bottom: 75px;
+  }
+
+  .bn-footer-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bn-home a,
+  .bn-home button,
+  .bn-room-card,
+  .bn-room-image-wrap img {
+    transition: none;
+  }
+
+}
+
+/* Homepage hero refinements */
+
+@media (min-width: 651px) {
+
+  .bn-hero {
+    min-height: 520px;
+  }
+
+  .bn-hero-content {
+    padding-top: 55px;
+    padding-bottom: 85px;
+  }
+
+  .bn-hero h1 {
+    max-width: 900px;
+    font-size: clamp(44px, 4.8vw, 70px);
+    line-height: 1.12;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  .bn-hero-description {
+    max-width: 580px;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+  }
+
+  .bn-hero-caption {
+    margin-top: 22px;
+  }
+
+}
+
