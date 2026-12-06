@@ -1,7 +1,8 @@
-
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, finalize, of, tap } from 'rxjs';
+
+import { environment } from '../../environments/environment';
 
 export interface AuthUser {
   user_id: number;
@@ -56,13 +57,19 @@ export class AuthService {
 
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://127.0.0.1:5000/api/v1.0';
+  private apiUrl = environment.apiUrl;
 
   private tokenKey = 'booknest_access_token';
   private expiryKey = 'booknest_token_expiry';
   private userKey = 'booknest_current_user';
 
   currentUser = signal<AuthUser | null>(this.restoreUser());
+
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Derived state used by the navigation and guards
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'admin');
+  readonly displayName = computed(() => this.currentUser()?.first_name ?? '');
 
   // Register a new customer
   register(data: RegisterRequest): Observable<RegisterResponse> {
@@ -94,26 +101,28 @@ export class AuthService {
       { headers }
     ).pipe(
       tap(response => {
-        if (typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem(this.tokenKey, response.token);
-
-          sessionStorage.setItem(
-            this.expiryKey,
-            String(Date.now() + response.expires_in_minutes * 60000)
-          );
-
-          sessionStorage.setItem(
-            this.userKey,
-            JSON.stringify(response.user)
-          );
-        }
-
-        this.currentUser.set(response.user);
+        this.storeToken(response.token, response.expires_in_minutes);
+        this.storeUser(response.user);
       })
     );
   }
 
-  // Retrieve the JWT if it has not expired
+  // Exchange the Google Identity Services ID token for a BookNest JWT.
+  // Google tokens are VERIFIED by Flask, never trusted directly in Angular.
+  loginWithGoogle(googleIdToken: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/auth/google`,
+      { credential: googleIdToken }
+    ).pipe(
+      tap(response => {
+        this.storeToken(response.token, response.expires_in_minutes);
+        this.storeUser(response.user);
+      })
+    );
+  }
+
+  // Retrieve the JWT if it has not expired.
+  // This method has no side effects, so templates can call it safely.
   getToken(): string | null {
 
     if (typeof sessionStorage === 'undefined') {
@@ -127,7 +136,6 @@ export class AuthService {
     );
 
     if (!token || Date.now() >= expiresAt) {
-      this.clearLocalSession();
       return null;
     }
 
@@ -138,17 +146,57 @@ export class AuthService {
     return this.getToken() !== null;
   }
 
+  // Milliseconds until the current token expires (0 when logged out)
+  millisecondsUntilExpiry(): number {
+    if (typeof sessionStorage === 'undefined' || !this.getToken()) {
+      return 0;
+    }
+
+    const expiresAt = Number(sessionStorage.getItem(this.expiryKey) || '0');
+    return Math.max(0, expiresAt - Date.now());
+  }
+
+  // Update first name, last name and phone number
+  updateProfile(data: {
+    first_name?: string;
+    last_name?: string;
+    phone?: string | null;
+  }): Observable<ProfileResponse & { message: string }> {
+    return this.http.put<ProfileResponse & { message: string }>(
+      `${this.apiUrl}/users/me`,
+      data
+    ).pipe(
+      tap(response => {
+        const user = this.currentUser();
+
+        if (user) {
+          this.storeUser({
+            ...user,
+            first_name: response.profile.personal_details.first_name,
+            last_name: response.profile.personal_details.last_name
+          });
+        }
+      })
+    );
+  }
+
+  // Change password; the API returns a fresh token for this session
+  changePassword(
+    currentPassword: string,
+    newPassword: string
+  ): Observable<{ message: string; token: string; expires_in_minutes: number }> {
+    return this.http.put<{ message: string; token: string; expires_in_minutes: number }>(
+      `${this.apiUrl}/users/me/password`,
+      { current_password: currentPassword, new_password: newPassword }
+    ).pipe(
+      tap(response => this.storeToken(response.token, response.expires_in_minutes))
+    );
+  }
+
   // Read the authenticated user's profile
   getProfile(): Observable<ProfileResponse> {
 
-    const headers = new HttpHeaders({
-      'x-access-token': this.getToken() || ''
-    });
-
-    return this.http.get<ProfileResponse>(
-      `${this.apiUrl}/users/me`,
-      { headers }
-    );
+    return this.http.get<ProfileResponse>(`${this.apiUrl}/users/me`);
   }
 
   // Logout and revoke the JWT in Flask
@@ -161,20 +209,49 @@ export class AuthService {
       return of(null);
     }
 
-    const headers = new HttpHeaders({
-      'x-access-token': token
-    });
-
     return this.http.post<{ message: string }>(
       `${this.apiUrl}/logout`,
-      {},
-      { headers }
+      {}
     ).pipe(
       finalize(() => this.clearLocalSession())
     );
   }
 
+  private storeToken(token: string, expiresInMinutes: number): void {
+    const expiresAt = Date.now() + expiresInMinutes * 60000;
+
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(this.tokenKey, token);
+      sessionStorage.setItem(this.expiryKey, String(expiresAt));
+    }
+
+    this.scheduleExpiry(expiresAt);
+  }
+
+  // Clear the session automatically when the token expires
+  private scheduleExpiry(expiresAt: number): void {
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+    }
+
+    const delay = Math.max(0, expiresAt - Date.now());
+    this.expiryTimer = setTimeout(() => this.clearLocalSession(), delay);
+  }
+
+  private storeUser(user: AuthUser): void {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(this.userKey, JSON.stringify(user));
+    }
+
+    this.currentUser.set(user);
+  }
+
   clearLocalSession(): void {
+
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
+    }
 
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.removeItem(this.tokenKey);
@@ -204,6 +281,9 @@ export class AuthService {
       return null;
     }
 
+    // setTimeout is safe here: it runs later, outside of rendering
+    setTimeout(() => this.scheduleExpiry(expiresAt));
+
     try {
       const storedUser = sessionStorage.getItem(this.userKey);
 
@@ -216,23 +296,20 @@ export class AuthService {
     }
   }
 
-// Request a password-reset email
-requestPasswordReset(email: string): Observable<{ message: string }> {
-  return this.http.post<{ message: string }>(
-    `${this.apiUrl}/forgot-password`,
-    { email }
-  );
-}
+  // Request a password-reset email
+  requestPasswordReset(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/forgot-password`,
+      { email }
+    );
+  }
 
-// Set a new password using the reset token
-resetPassword(
-  token: string,
-  password: string
-): Observable<{ message: string }> {
-  return this.http.post<{ message: string }>(
-    `${this.apiUrl}/reset-password`,
-    { token, password }
-  );
-}
+  // Set a new password using the reset token
+  resetPassword(token: string, password: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/reset-password`,
+      { token, password }
+    );
+  }
 
 }

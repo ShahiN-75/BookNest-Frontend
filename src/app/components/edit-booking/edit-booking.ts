@@ -11,8 +11,14 @@ import { finalize } from 'rxjs';
 
 import {
   Booking,
-  BookingDataService
+  BookingDataService,
+  MEAL_PLANS,
+  MealCode,
+  partyCount
 } from '../../services/booking-data';
+import { RoomDataService } from '../../services/room-data';
+import { ToastService } from '../../core/services/toast';
+import { dateRangeValidator, nightsBetween, todayIso } from '../../shared/validators/date-range';
 
 @Component({
   selector: 'app-edit-booking',
@@ -25,6 +31,11 @@ export class EditBooking implements OnInit {
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private bookingService = inject(BookingDataService);
+  private roomService = inject(RoomDataService);
+  private toast = inject(ToastService);
+
+  readonly mealPlans = MEAL_PLANS;
+  maxGuests = 6;
 
   bookingId = Number(
     this.route.snapshot.paramMap.get('bookingId')
@@ -37,12 +48,16 @@ export class EditBooking implements OnInit {
   isUpdated = false;
 
   errorMessage = '';
-  today = this.getToday();
+  today = todayIso();
 
   form = this.fb.nonNullable.group({
     checkIn: ['', Validators.required],
-    checkOut: ['', Validators.required]
-  });
+    checkOut: ['', Validators.required],
+    adults: [1, [Validators.required, Validators.min(1)]],
+    children: [0, [Validators.required, Validators.min(0)]],
+    mealCode: ['BB' as MealCode],
+    parking: [false]
+  }, { validators: dateRangeValidator() });
 
   ngOnInit(): void {
 
@@ -59,8 +74,19 @@ export class EditBooking implements OnInit {
 
           this.form.patchValue({
             checkIn: data.reservation.stay.check_in,
-            checkOut: data.reservation.stay.check_out
+            checkOut: data.reservation.stay.check_out,
+            adults: Math.max(1, partyCount(data, 'adult')),
+            children: partyCount(data, 'child'),
+            mealCode: (data.booking_preferences?.meal?.code as MealCode) ?? 'BB',
+            parking: !!data.booking_preferences?.additional_services?.parking?.required
           });
+
+          // Room capacity limits the guest selectors
+          if (data.room_id) {
+            this.roomService.getRoomById(data.room_id).subscribe({
+              next: room => this.maxGuests = room.room_information.occupancy.maximum_guests
+            });
+          }
 
           this.isLoading = false;
         },
@@ -81,25 +107,19 @@ export class EditBooking implements OnInit {
   }
 
   get totalNights(): number {
+    const { checkIn, checkOut } = this.form.getRawValue();
+    return nightsBetween(checkIn, checkOut);
+  }
 
-    const { checkIn, checkOut } =
-      this.form.getRawValue();
+  get guestError(): string {
+    const { adults, children } = this.form.getRawValue();
+    return Number(adults) + Number(children) > this.maxGuests
+      ? `This room sleeps a maximum of ${this.maxGuests} guests.`
+      : '';
+  }
 
-    if (!checkIn || !checkOut) {
-      return 0;
-    }
-
-    const start = Date.parse(`${checkIn}T00:00:00Z`);
-    const end = Date.parse(`${checkOut}T00:00:00Z`);
-
-    if (!Number.isFinite(start) || !Number.isFinite(end)) {
-      return 0;
-    }
-
-    return Math.max(
-      0,
-      Math.round((end - start) / 86400000)
-    );
+  range(n: number, start = 0): number[] {
+    return Array.from({ length: Math.max(0, n - start + 1) }, (_, i) => i + start);
   }
 
   get totalPrice(): number {
@@ -136,11 +156,17 @@ export class EditBooking implements OnInit {
       return;
     }
 
-    if (this.pricePerNight <= 0) {
-      this.errorMessage =
-        'Booking price is unavailable.';
+    if (this.guestError) {
+      this.errorMessage = this.guestError;
       return;
     }
+
+    if (this.form.errors?.['stayTooLong']) {
+      this.errorMessage = 'Stays are limited to 30 nights.';
+      return;
+    }
+
+    const { adults, children, mealCode, parking } = this.form.getRawValue();
 
     this.errorMessage = '';
     this.isSubmitting = true;
@@ -150,13 +176,18 @@ export class EditBooking implements OnInit {
       {
         check_in: checkIn,
         check_out: checkOut,
-        price_per_night: this.pricePerNight
+        adults: Number(adults),
+        children: Number(children),
+        meal_code: mealCode,
+        parking
       }
     )
     .pipe(finalize(() => this.isSubmitting = false))
     .subscribe({
-      next: () => {
+      next: (response) => {
         this.isUpdated = true;
+        this.booking = response.booking ?? this.booking;
+        this.toast.success(`Booking #${this.bookingId} updated.`);
       },
 
       error: (error: HttpErrorResponse) => {
@@ -166,22 +197,6 @@ export class EditBooking implements OnInit {
             'Unable to update booking.';
       }
     });
-  }
-
-  private getToday(): string {
-
-    const date = new Date();
-
-    const year = date.getFullYear();
-    const month = String(
-      date.getMonth() + 1
-    ).padStart(2, '0');
-
-    const day = String(
-      date.getDate()
-    ).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
   }
 
 }

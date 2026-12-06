@@ -204,3 +204,47 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Server-side filters */
+.booking-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.booking-filters input,
+.booking-filters select {
+  min-height: 42px;
+}
+
+.status-filter {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  flex-basis: 100%;
+}
+
+.status-filter legend {
+  font-weight: 700;
+  color: #17324d;
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.status-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

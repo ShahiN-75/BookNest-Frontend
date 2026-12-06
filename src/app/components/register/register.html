@@ -1,130 +1,96 @@
+<main class="auth-page auth-page--premium">
+  <div class="auth-card auth-card--register">
+    <aside class="auth-story">
+      <div class="auth-story-content">
+        <p class="auth-story-kicker">BOOKNEST · FIND YOUR STAY</p>
+        <h2>Find your place. We'll take care of the rest.</h2>
+        <p>Discover comfortable rooms, save time and manage every stay from one beautiful place.</p>
+        <div class="auth-story-points">
+          <span><span class="auth-point-icon">✓</span> Personal booking dashboard</span>
+          <span><span class="auth-point-icon">✓</span> Easy room reservations</span>
+          <span><span class="auth-point-icon">✓</span> Simple, secure sign-in</span>
+        </div>
+      </div>
+      <div class="auth-story-footer">Your next great stay begins here.</div>
+    </aside>
 
-<main class="auth-page">
+    <section class="auth-form-panel" aria-labelledby="register-title">
+      <div class="auth-heading">
+        <p class="auth-kicker"><span class="auth-kicker-line"></span> JOIN BOOKNEST</p>
+        <h1 id="register-title">Create your account</h1>
+        <p>A better booking experience starts here. It only takes a minute.</p>
+      </div>
+      @if (errorMessage) { <p class="auth-error" role="alert">{{ errorMessage }}</p> }
 
-  <section class="auth-panel">
-
-    <p class="auth-eyebrow">BOOKNEST</p>
-
-    <h1>Create Your Account</h1>
-
-    <p class="auth-subtitle">
-      Join BookNest and start managing your hotel stays.
-    </p>
-
-    @if (errorMessage) {
-      <p class="auth-error" role="alert">
-        {{ errorMessage }}
-      </p>
-    }
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-
-      <label for="first-name">First Name</label>
-
-      <input
-        id="first-name"
-        type="text"
-        formControlName="first_name"
-        placeholder="Enter your first name"
-        autocomplete="given-name"
-      />
-
-      @if (
-        form.controls.first_name.touched &&
-        form.controls.first_name.invalid
-      ) {
-        <small class="field-error">
-          First name is required (maximum 100 characters).
-        </small>
-      }
-
-      <label for="last-name">Last Name</label>
-
-      <input
-        id="last-name"
-        type="text"
-        formControlName="last_name"
-        placeholder="Enter your last name"
-        autocomplete="family-name"
-      />
-
-      @if (
-        form.controls.last_name.touched &&
-        form.controls.last_name.invalid
-      ) {
-        <small class="field-error">
-          Last name is required (maximum 100 characters).
-        </small>
-      }
-
-      <label for="register-email">Email Address</label>
-
-      <input
-        id="register-email"
-        type="email"
-        formControlName="email"
-        placeholder="Enter your email"
-        autocomplete="email"
-      />
-
-      @if (
-        form.controls.email.touched &&
-        form.controls.email.invalid
-      ) {
-        <small class="field-error">
-          Enter a valid email address.
-        </small>
-      }
-
-      <label for="register-password">Password</label>
-
-      <input
-        id="register-password"
-        type="password"
-        formControlName="password"
-        placeholder="Minimum 8 characters"
-        autocomplete="new-password"
-      />
-
-      @if (
-        form.controls.password.touched &&
-        form.controls.password.invalid
-      ) {
-        <small class="field-error">
-          Password must contain at least 8 characters.
-        </small>
-      }
-
-      <label for="confirm-password">Confirm Password</label>
-
-      <input
-        id="confirm-password"
-        type="password"
-        formControlName="confirmPassword"
-        placeholder="Confirm your password"
-        autocomplete="new-password"
-      />
-
-      @if (
-        form.controls.confirmPassword.touched &&
-        form.controls.confirmPassword.invalid
-      ) {
-        <small class="field-error">
-          Please confirm your password.
-        </small>
-      }
-
-      <button type="submit" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Creating Account...' : 'Register' }}
-      </button>
-
-    </form>
-
-    <p class="auth-footer">
-      Already have an account?
-      <a routerLink="/login">Login Here</a>
-    </p>
-
-  </section>
-
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="auth-name-grid">
+          <div class="auth-field">
+            <label for="first-name">First name</label>
+            <input id="first-name" type="text" formControlName="first_name" placeholder="First name" autocomplete="given-name"
+                   [attr.aria-invalid]="form.controls.first_name.touched && form.controls.first_name.invalid" />
+            @if (form.controls.first_name.touched && form.controls.first_name.invalid) {
+              <small class="field-error">First name is required (max 100 characters).</small>
+            }
+          </div>
+          <div class="auth-field">
+            <label for="last-name">Last name</label>
+            <input id="last-name" type="text" formControlName="last_name" placeholder="Last name" autocomplete="family-name"
+                   [attr.aria-invalid]="form.controls.last_name.touched && form.controls.last_name.invalid" />
+            @if (form.controls.last_name.touched && form.controls.last_name.invalid) {
+              <small class="field-error">Last name is required (max 100 characters).</small>
+            }
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="register-email">Email address</label>
+          <input id="register-email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email"
+                 [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">Enter a valid email address.</small>
+          }
+        </div>
+        <div class="auth-field">
+          <label for="register-password">Create password</label>
+          <div class="auth-password-wrap">
+            <input id="register-password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                   placeholder="At least 8 characters" autocomplete="new-password"
+                   [attr.aria-invalid]="form.controls.password.touched && !passwordLengthValid" />
+            <button type="button" class="auth-visibility" (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                    [attr.aria-pressed]="showPassword">{{ showPassword ? 'Hide' : 'Show' }}</button>
+          </div>
+          <div class="auth-rule" [class.auth-rule--met]="passwordLengthValid">
+            <span aria-hidden="true">{{ passwordLengthValid ? '✓' : '○' }}</span>
+            At least 8 characters (maximum 72 bytes)
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="confirm-password">Confirm password</label>
+          <div class="auth-password-wrap">
+            <input id="confirm-password" [type]="showConfirmPassword ? 'text' : 'password'"
+                   formControlName="confirmPassword" placeholder="Repeat your password" autocomplete="new-password"
+                   [attr.aria-invalid]="form.controls.confirmPassword.touched && !passwordsMatch" />
+            <button type="button" class="auth-visibility" (click)="showConfirmPassword = !showConfirmPassword"
+                    [attr.aria-label]="showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'"
+                    [attr.aria-pressed]="showConfirmPassword">
+              {{ showConfirmPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.controls.confirmPassword.value) {
+            <div class="auth-rule" [class.auth-rule--met]="passwordsMatch">
+              <span aria-hidden="true">{{ passwordsMatch ? '✓' : '○' }}</span>
+              {{ passwordsMatch ? 'Passwords match' : 'Passwords must match' }}
+            </div>
+          }
+        </div>
+        <button type="submit" class="auth-primary" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Creating your account…' : 'Create account' }} <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <div class="auth-divider"><span>or join with</span></div>
+      <app-google-sign-in (signedIn)="onGoogleSignedIn($event)"
+                          (failed)="errorMessage = $event"></app-google-sign-in>
+      <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+    </section>
+  </div>
 </main>

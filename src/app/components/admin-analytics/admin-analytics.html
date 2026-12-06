@@ -1,26 +1,20 @@
 
 <main class="analytics-page">
-
   <div class="analytics-container">
 
-    <!-- Page heading -->
     <header class="analytics-header">
-
       <div>
         <p class="eyebrow">BOOKNEST ADMINISTRATION</p>
-
-        <h1>Analytics & Reports</h1>
-
+        <h1>Analytics &amp; Reports</h1>
         <p class="page-subtitle">
-          Monitor hotel performance, occupancy,
-          reservations and room utilisation.
+          Monitor hotel performance, occupancy, reservations
+          and room utilisation.
         </p>
       </div>
 
       <a routerLink="/admin" class="back-link">
         ← Admin Dashboard
       </a>
-
     </header>
 
     <!-- Reporting month -->
@@ -28,13 +22,18 @@
 
       <div>
         <h2>Reporting Period</h2>
-        <p>Choose a month to view hotel performance.</p>
+        <p>
+          Choose a month to view hotel performance
+          and the preceding six-month trend.
+        </p>
       </div>
 
       <div class="date-actions">
 
         <div class="month-field">
-          <label for="reportMonth">Select Month</label>
+          <label for="reportMonth">
+            Select Month
+          </label>
 
           <input
             id="reportMonth"
@@ -60,11 +59,9 @@
           [disabled]="isLoading">
 
           Refresh
-
         </button>
 
       </div>
-
     </section>
 
     @if (isLoading) {
@@ -72,7 +69,9 @@
       <div class="state-panel" role="status">
         <div class="loading-spinner" aria-hidden="true"></div>
         <h2>Loading Analytics</h2>
-        <p>Retrieving your latest BookNest reports...</p>
+        <p>
+          Retrieving reports from your BookNest Flask API...
+        </p>
       </div>
 
     } @else if (errorMessage) {
@@ -89,18 +88,17 @@
           (click)="loadReports()">
 
           Try Again
-
         </button>
 
       </div>
 
     } @else if (report; as data) {
 
+      <!-- Selected reporting month -->
       <div class="report-heading">
 
         <div>
           <p class="eyebrow">MONTHLY PERFORMANCE</p>
-
           <h2>{{ selectedMonthLabel }}</h2>
         </div>
 
@@ -111,11 +109,10 @@
       </div>
 
       <!-- Main KPI cards -->
-      <section
-        class="kpi-grid"
-        aria-label="Hotel performance indicators">
+      <section class="kpi-grid">
 
         <article class="kpi-card">
+
           <div class="kpi-icon">%</div>
 
           <span class="kpi-label">
@@ -123,7 +120,10 @@
           </span>
 
           <strong class="kpi-number">
-            {{ data.occupancy.occupancy_rate | number:'1.1-1' }}%
+            {{
+              data.occupancy.occupancy_rate
+              | number:'1.1-1'
+            }}%
           </strong>
 
           <p>
@@ -131,10 +131,14 @@
             occupied room-nights
           </p>
 
-          <span class="period-label">Selected Month</span>
+          <span class="period-label">
+            Selected Month
+          </span>
+
         </article>
 
         <article class="kpi-card">
+
           <div class="kpi-icon">£</div>
 
           <span class="kpi-label">
@@ -153,14 +157,18 @@
             bookings contributing to the month
           </p>
 
-          <span class="period-label">Selected Month</span>
+          <span class="period-label">
+            Selected Month
+          </span>
+
         </article>
 
         <article class="kpi-card">
+
           <div class="kpi-icon">▦</div>
 
           <span class="kpi-label">
-            Available Room-Nights
+            Total Room-Night Capacity
           </span>
 
           <strong class="kpi-number">
@@ -174,10 +182,14 @@
             days
           </p>
 
-          <span class="period-label">Selected Month</span>
+          <span class="period-label">
+            Selected Month
+          </span>
+
         </article>
 
         <article class="kpi-card">
+
           <div class="kpi-icon">◷</div>
 
           <span class="kpi-label">
@@ -197,12 +209,189 @@
             active bookings
           </p>
 
-          <span class="period-label">All Time</span>
+          <span class="period-label">
+            All Time
+          </span>
+
         </article>
 
       </section>
 
-      <!-- Occupancy and booking overview -->
+      <!-- Six-month charts -->
+      <section class="analytics-panel trends-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <p class="eyebrow">
+              PERFORMANCE HISTORY
+            </p>
+
+            <h2>
+              Six-Month Performance Trends
+            </h2>
+
+            <p>
+              Selected month and the five preceding months.
+            </p>
+          </div>
+
+        </div>
+
+        @if (isTrendLoading) {
+
+          <div class="trend-state" role="status">
+            Loading historical comparisons...
+          </div>
+
+        } @else if (trendError) {
+
+          <div class="trend-state trend-error" role="alert">
+
+            <p>
+              Historical trends are unavailable:
+              {{ trendError }}
+            </p>
+
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="retryTrend()">
+
+              Retry Trends
+            </button>
+
+          </div>
+
+        } @else if (trend.length === 0) {
+
+          <div class="trend-state">
+            No historical records are available.
+          </div>
+
+        } @else {
+
+          <div class="trends-grid">
+
+            <!-- Monthly booking value -->
+            <div class="trend-card">
+
+              <div class="trend-card-heading">
+                <h3>Monthly Booking Value</h3>
+                <p>
+                  Value allocated to each month's booked nights
+                </p>
+              </div>
+
+              <div
+                class="trend-bars"
+                role="list"
+                aria-label="Six-month booking value">
+
+                @for (item of trend; track item.month) {
+
+                  <div class="trend-row" role="listitem">
+
+                    <span class="trend-label">
+                      {{ item.label }}
+                    </span>
+
+                    <div
+                      class="trend-track"
+                      aria-hidden="true">
+
+                      <div
+                        class="trend-fill revenue-fill"
+                        [style.width.%]="revenueBarWidth(
+                          item.revenue
+                        )">
+                      </div>
+
+                    </div>
+
+                    <strong class="trend-value">
+                      {{
+                        item.revenue
+                        | currency:'GBP':'symbol':'1.0-0'
+                      }}
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+              <p class="trend-note">
+                Bar lengths are relative to the highest-value
+                month shown.
+              </p>
+
+            </div>
+
+            <!-- Monthly occupancy -->
+            <div class="trend-card">
+
+              <div class="trend-card-heading">
+                <h3>Monthly Occupancy</h3>
+                <p>
+                  Percentage of room-night capacity occupied
+                </p>
+              </div>
+
+              <div
+                class="trend-bars"
+                role="list"
+                aria-label="Six-month room occupancy">
+
+                @for (item of trend; track item.month) {
+
+                  <div class="trend-row" role="listitem">
+
+                    <span class="trend-label">
+                      {{ item.label }}
+                    </span>
+
+                    <div
+                      class="trend-track"
+                      aria-hidden="true">
+
+                      <div
+                        class="trend-fill occupancy-fill"
+                        [style.width.%]="occupancyBarWidth(
+                          item.occupancyRate
+                        )">
+                      </div>
+
+                    </div>
+
+                    <strong class="trend-value">
+                      {{
+                        item.occupancyRate
+                        | number:'1.1-1'
+                      }}%
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+              <p class="trend-note">
+                Bar lengths are relative to the highest-occupancy
+                month shown.
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- Occupancy and all-time bookings -->
       <div class="insights-grid">
 
         <section class="analytics-panel">
@@ -259,10 +448,10 @@
             </div>
 
             <div>
-              <span>Available Room-Nights</span>
+              <span>Unoccupied Room-Nights</span>
 
               <strong>
-                {{ data.occupancy.available_room_nights }}
+                {{ unoccupiedRoomNights }}
               </strong>
             </div>
 
@@ -291,6 +480,7 @@
 
             <div>
               <span>Total Bookings</span>
+
               <strong>
                 {{ data.statistics.total_bookings }}
               </strong>
@@ -298,6 +488,7 @@
 
             <div>
               <span>Confirmed</span>
+
               <strong>
                 {{ data.statistics.confirmed_bookings }}
               </strong>
@@ -305,6 +496,7 @@
 
             <div>
               <span>Cancelled</span>
+
               <strong>
                 {{ data.statistics.cancelled_bookings }}
               </strong>
@@ -312,6 +504,7 @@
 
             <div>
               <span>Cancellation Rate</span>
+
               <strong>
                 {{
                   data.statistics.cancellation_rate
@@ -343,26 +536,24 @@
 
       </div>
 
-      <!-- Top-performing rooms -->
+      <!-- Top utilised rooms -->
       <section class="analytics-panel top-rooms-panel">
 
         <div class="panel-heading">
-
           <div>
-            <h2>Top 5 Rooms by Utilisation</h2>
+            <h2>Top Rooms by Utilisation</h2>
 
             <p>
-              Highest utilisation rates in
+              Up to five rooms with booked nights in
               {{ selectedMonthLabel }}
             </p>
           </div>
-
         </div>
 
         @if (topRooms.length === 0) {
 
           <p class="empty-message">
-            No room utilisation data available.
+            No rooms have booked nights in this month.
           </p>
 
         } @else {
@@ -376,9 +567,13 @@
                 <div class="top-room-heading">
 
                   <div>
-                    <strong>Room {{ room.room_number }}</strong>
+                    <strong>
+                      Room {{ room.room_number }}
+                    </strong>
 
-                    <span>{{ room.room_type }}</span>
+                    <span>
+                      {{ room.room_type }}
+                    </span>
                   </div>
 
                   <strong class="top-room-percentage">
@@ -394,8 +589,7 @@
                   class="progress-track small-track"
                   role="progressbar"
                   [attr.aria-label]="
-                    'Room ' + room.room_number +
-                    ' utilisation'
+                    'Room ' + room.room_number + ' utilisation'
                   "
                   [attr.aria-valuenow]="room.utilisation_rate"
                   aria-valuemin="0"
@@ -411,8 +605,7 @@
                 </div>
 
                 <small>
-                  {{ room.booked_nights }}
-                  booked nights
+                  {{ room.booked_nights }} booked nights
                 </small>
 
               </div>
@@ -425,10 +618,11 @@
 
       </section>
 
-      <!-- Detailed utilisation report -->
+      <!-- Detailed room utilisation table -->
       <section class="analytics-panel utilisation-panel">
 
-        <div class="panel-heading">
+        <div class="panel-heading table-panel-heading">
+
           <div>
             <h2>Room Utilisation Report</h2>
 
@@ -437,7 +631,25 @@
               {{ selectedMonthLabel }}
             </p>
           </div>
+
+          <button
+            type="button"
+            class="export-button"
+            (click)="exportRoomUtilisationCsv()"
+            [disabled]="filteredRooms.length === 0">
+
+            ↓ Export CSV
+          </button>
+
         </div>
+
+        @if (exportMessage) {
+
+          <p class="export-message" role="status">
+            {{ exportMessage }}
+          </p>
+
+        }
 
         <div class="table-filters">
 
@@ -486,6 +698,7 @@
             type="button"
             class="secondary-button"
             (click)="clearRoomSearch()">
+
             Clear
           </button>
 
@@ -493,7 +706,9 @@
 
         <p class="table-count">
           Showing {{ visibleRooms.length }}
-          of {{ filteredRooms.length }} matching rooms
+          of {{ filteredRooms.length }} matching rooms.
+          CSV export includes every matching room,
+          even if the table shows only 10.
         </p>
 
         @if (filteredRooms.length === 0) {
@@ -514,7 +729,7 @@
                   <th scope="col">Room Type</th>
                   <th scope="col">Bookings</th>
                   <th scope="col">Booked Nights</th>
-                  <th scope="col">Available Nights</th>
+                  <th scope="col">Nights in Month</th>
                   <th scope="col">Utilisation</th>
                 </tr>
               </thead>
@@ -531,23 +746,32 @@
                         class="room-link">
 
                         Room {{ room.room_number }}
-
                       </a>
                     </td>
 
-                    <td>{{ room.room_type }}</td>
+                    <td>
+                      {{ room.room_type }}
+                    </td>
 
-                    <td>{{ room.total_bookings }}</td>
+                    <td>
+                      {{ room.total_bookings }}
+                    </td>
 
-                    <td>{{ room.booked_nights }}</td>
+                    <td>
+                      {{ room.booked_nights }}
+                    </td>
 
-                    <td>{{ room.available_nights }}</td>
+                    <td>
+                      {{ room.available_nights }}
+                    </td>
 
                     <td>
 
                       <div class="table-utilisation">
 
-                        <div class="mini-track">
+                        <div
+                          class="mini-track"
+                          aria-hidden="true">
 
                           <div
                             class="mini-fill"
@@ -601,14 +825,17 @@
       </section>
 
       <p class="analytics-footnote">
-        Booking revenue represents calculated reservation value,
-        not confirmed payments or profit. Monthly metrics use
-        the selected reporting month; average stay and overall
-        booking statistics cover all available booking records.
+        Monthly booking value is calculated from reservation
+        nights, not verified payments or profit. Occupancy
+        uses distinct occupied room-nights. Trend bars compare
+        each month with the highest month in the displayed
+        six-month window. The "Nights in Month" column
+        represents calendar nights per room, not unbooked
+        availability. All-time booking statistics and average
+        stay cover the full database.
       </p>
 
     }
 
   </div>
-
 </main>

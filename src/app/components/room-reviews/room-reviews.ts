@@ -13,13 +13,18 @@ import { AuthService } from '../../services/auth';
 
 import {
   ReviewDataService,
+  ReviewSort,
+  ReviewSummary,
   RoomReview,
   ReviewInput
 } from '../../services/review-data';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog';
+import { ToastService } from '../../core/services/toast';
+import { Pagination } from '../../shared/components/pagination/pagination';
 
 @Component({
   selector: 'app-room-reviews',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, Pagination],
   templateUrl: './room-reviews.html',
   styleUrl: './room-reviews.css'
 })
@@ -29,8 +34,27 @@ export class RoomReviews implements OnInit {
 
   private reviewService = inject(ReviewDataService);
   private authService = inject(AuthService);
+  private confirm = inject(ConfirmDialogService);
+  private toast = inject(ToastService);
 
   reviews: RoomReview[] = [];
+
+  // Server-side sorting, filtering and pagination
+  summary: ReviewSummary | null = null;
+  totalReviews = 0;
+  matchingReviews = 0;
+  sort: ReviewSort = 'newest';
+  minRating: number | null = null;
+  page = 1;
+  pages = 1;
+  readonly perPage = 4;
+
+  readonly sortOptions: { value: ReviewSort; label: string }[] = [
+    { value: 'newest', label: 'Newest first' },
+    { value: 'oldest', label: 'Oldest first' },
+    { value: 'highest', label: 'Highest rated' },
+    { value: 'lowest', label: 'Lowest rated' }
+  ];
 
   isLoading = true;
   errorMessage = '';
@@ -64,20 +88,23 @@ export class RoomReviews implements OnInit {
     };
   }
 
-  // Retrieve published reviews from Flask
+  // Retrieve one page of published reviews from Flask
   loadReviews(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.reviewService.getRoomReviews(this.roomId).subscribe({
+    this.reviewService.getRoomReviews(this.roomId, {
+      sort: this.sort,
+      minRating: this.minRating,
+      page: this.page,
+      perPage: this.perPage
+    }).subscribe({
       next: (response) => {
-        this.reviews = [...response.reviews].sort(
-          (a, b) =>
-            b.review_management.created_at.localeCompare(
-              a.review_management.created_at
-            )
-        );
-
+        this.reviews = response.reviews;
+        this.summary = response.summary;
+        this.totalReviews = response.total_reviews;
+        this.matchingReviews = response.total;
+        this.pages = response.pages;
         this.isLoading = false;
       },
 
@@ -91,23 +118,34 @@ export class RoomReviews implements OnInit {
     });
   }
 
-  // Calculate the average overall rating
+  // Sorting or filtering always starts again from page 1
+  changeFilters(): void {
+    this.page = 1;
+    this.loadReviews();
+  }
+
+  goToPage(page: number): void {
+    this.page = page;
+    this.loadReviews();
+  }
+
+  // Average overall rating across every published review
   get averageRating(): number {
-    if (this.reviews.length === 0) {
-      return 0;
-    }
-
-    const total = this.reviews.reduce(
-      (sum, review) =>
-        sum + review.review_details.rating.overall,
-      0
-    );
-
-    return total / this.reviews.length;
+    return this.summary?.average_overall ?? 0;
   }
 
   get roundedAverageRating(): number {
     return Math.round(this.averageRating);
+  }
+
+  // Percentage of reviews with the given star rating (for the bar chart)
+  breakdownPercent(star: number): number {
+    const count = this.summary?.rating_breakdown[String(star)] ?? 0;
+    return this.totalReviews ? Math.round((count / this.totalReviews) * 100) : 0;
+  }
+
+  breakdownCount(star: number): number {
+    return this.summary?.rating_breakdown[String(star)] ?? 0;
   }
 
   getStars(rating: number): string {
@@ -222,7 +260,7 @@ export class RoomReviews implements OnInit {
         this.isSaving = false;
         this.cancelEdit();
 
-        this.actionMessage = 'Your review was updated successfully.';
+        this.toast.success('Your review was updated.');
         this.loadReviews();
       },
 
@@ -237,14 +275,17 @@ export class RoomReviews implements OnInit {
   }
 
   // Delete the logged-in customer's review
-  deleteReview(review: RoomReview): void {
+  async deleteReview(review: RoomReview): Promise<void> {
     if (!this.isMyReview(review) || this.isBusy) {
       return;
     }
 
-    const confirmed = window.confirm(
-      'Are you sure you want to permanently delete this review?'
-    );
+    const confirmed = await this.confirm.ask({
+      title: 'Delete your review?',
+      message: 'Your review will be removed permanently. This cannot be undone.',
+      confirmText: 'Delete review',
+      danger: true
+    });
 
     if (!confirmed) {
       return;
@@ -264,7 +305,8 @@ export class RoomReviews implements OnInit {
           this.cancelEdit();
         }
 
-        this.actionMessage = 'Your review was deleted successfully.';
+        this.toast.success('Your review was deleted.');
+        this.page = 1;
         this.loadReviews();
       },
 

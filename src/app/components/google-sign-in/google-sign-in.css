@@ -1,0 +1,6 @@
+:host{display:block;width:100%}
+.google-area{width:100%;display:flex;align-items:center;flex-direction:column;gap:8px}
+.google-button-host{min-height:42px;display:flex;justify-content:center;width:100%}
+.google-placeholder{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;padding:12px 18px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#344860;font-size:15px;font-weight:600;cursor:not-allowed;opacity:.75}
+.google-g{font-size:20px;font-weight:800;color:#4285f4}
+.google-help{font-size:12px;color:#64748b;margin:0;text-align:center}

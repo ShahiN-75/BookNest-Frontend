@@ -62,7 +62,7 @@
         </p>
 
         @if (errorMessage) {
-          <p class="booking-error" role="alert">
+          <p class="bn-alert error" role="alert">
             {{ errorMessage }}
           </p>
         }
@@ -97,6 +97,50 @@
 
           </div>
 
+          @if (form.errors?.['pastCheckIn']) {
+            <p class="bn-field-error" role="alert">Check-in cannot be in the past.</p>
+          } @else if (form.errors?.['checkOutBeforeCheckIn']) {
+            <p class="bn-field-error" role="alert">Check-out must be after check-in.</p>
+          }
+
+          <div class="date-grid">
+            <div>
+              <label for="editAdults">Adults</label>
+              <select id="editAdults" formControlName="adults" [attr.aria-invalid]="!!guestError">
+                @for (n of range(maxGuests, 1); track n) {
+                  <option [ngValue]="n">{{ n }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="editChildren">Children</label>
+              <select id="editChildren" formControlName="children" [attr.aria-invalid]="!!guestError">
+                @for (n of range(maxGuests - 1); track n) {
+                  <option [ngValue]="n">{{ n }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (guestError) {
+            <p class="bn-field-error" role="alert">{{ guestError }}</p>
+          }
+
+          <div class="date-grid">
+            <div>
+              <label for="editMeal">Meal plan</label>
+              <select id="editMeal" formControlName="mealCode">
+                @for (plan of mealPlans; track plan.code) {
+                  <option [value]="plan.code">{{ plan.label }}</option>
+                }
+              </select>
+            </div>
+            <label class="checkbox">
+              <input type="checkbox" formControlName="parking" />
+              Parking space needed
+            </label>
+          </div>
+
           <div class="booking-summary">
 
             <h3>Updated Booking Summary</h3>
@@ -111,6 +155,8 @@
               <strong>£{{ pricePerNight.toFixed(2) }}</strong>
             </p>
 
+            <p class="bn-hint">Your original rate of £{{ pricePerNight.toFixed(2) }} per night is kept.</p>
+
             <p class="total-price">
               <span>New Total:</span>
               <strong>£{{ totalPrice.toFixed(2) }}</strong>
@@ -120,7 +166,8 @@
 
           <button
             type="submit"
-            [disabled]="isSubmitting || form.invalid || totalNights < 1">
+            class="bn-button confirm-button"
+            [disabled]="isSubmitting || form.invalid || totalNights < 1 || !!guestError">
 
             {{
               isSubmitting

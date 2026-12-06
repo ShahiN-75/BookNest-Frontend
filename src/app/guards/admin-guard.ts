@@ -1,18 +1,20 @@
-
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth';
 
-export const adminGuard: CanActivateFn = () => {
+// Only administrators can open /admin pages
+export const adminGuard: CanActivateFn = (_route, state) => {
 
   const auth = inject(AuthService);
   const router = inject(Router);
 
   if (!auth.isLoggedIn()) {
-    return router.createUrlTree(['/login']);
+    return router.createUrlTree(['/login'], {
+      queryParams: { returnUrl: state.url }
+    });
   }
 
-  if (auth.currentUser()?.role !== 'admin') {
+  if (!auth.isAdmin()) {
     return router.createUrlTree(['/account']);
   }
 

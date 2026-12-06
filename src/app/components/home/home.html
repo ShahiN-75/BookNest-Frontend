@@ -51,69 +51,60 @@
 
         <div>
           <h2>Find your perfect room</h2>
-          <p>Start with the room type and number of guests.</p>
+          <p>Choose your dates and we'll show you every room that is free.</p>
         </div>
       </div>
 
-      <div class="bn-search-controls">
+      <form class="bn-search-controls" [formGroup]="searchForm" (ngSubmit)="search()" novalidate>
 
         <div class="bn-form-field">
+          <label for="homeCheckIn">Check-in</label>
+          <input id="homeCheckIn" type="date" formControlName="checkIn" [min]="today"
+                 (change)="onCheckInChange()"
+                 [attr.aria-invalid]="!!dateError"
+                 [attr.aria-describedby]="dateError ? 'home-date-error' : null" />
+        </div>
 
-          <label for="homeRoomType">Room Type</label>
+        <div class="bn-form-field">
+          <label for="homeCheckOut">Check-out</label>
+          <input id="homeCheckOut" type="date" formControlName="checkOut" [min]="minCheckOut"
+                 [attr.aria-invalid]="!!dateError"
+                 [attr.aria-describedby]="dateError ? 'home-date-error' : null" />
+        </div>
 
-          <select
-            id="homeRoomType"
-            name="homeRoomType"
-            [(ngModel)]="selectedRoomType">
-
-            <option value="">All Room Types</option>
-
-            @for (type of roomTypes; track type) {
-              <option [value]="type">
-                {{ type }}
-              </option>
+        <div class="bn-form-field">
+          <label for="homeRoomType">Room type</label>
+          <select id="homeRoomType" formControlName="roomType">
+            <option value="">Any room type</option>
+            @for (type of roomTypes(); track type.room_type) {
+              <option [value]="type.room_type">{{ type.room_type }}</option>
             }
-
           </select>
-
         </div>
 
         <div class="bn-form-field">
-
           <label for="homeGuests">Guests</label>
-
-          <select
-            id="homeGuests"
-            name="homeGuests"
-            [(ngModel)]="selectedGuests">
-
-            <option [ngValue]="1">1 Guest</option>
-            <option [ngValue]="2">2 Guests</option>
-            <option [ngValue]="3">3 Guests</option>
-            <option [ngValue]="4">4 Guests</option>
-            <option [ngValue]="5">5 Guests</option>
-            <option [ngValue]="6">6 Guests</option>
-
+          <select id="homeGuests" formControlName="guests">
+            @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+              <option [ngValue]="n">{{ n }} {{ n === 1 ? 'Guest' : 'Guests' }}</option>
+            }
           </select>
-
         </div>
 
-        <button
-          type="button"
-          class="bn-search-button"
-          [disabled]="isLoading || !!errorMessage"
-          (click)="searchRooms()">
-
-          Find Rooms
+        <button type="submit" class="bn-search-button">
+          Search availability
           <span aria-hidden="true">→</span>
-
         </button>
 
-      </div>
+      </form>
 
-      <p class="bn-search-note">
-        Exact date availability is checked during booking.
-      </p>
+      @if (dateError) {
+        <p id="home-date-error" class="bn-search-note bn-search-error" role="alert">{{ dateError }}</p>
+      } @else {
+        <p class="bn-search-note">
+          Prices are per room per night. Free cancellation on upcoming stays.
+        </p>
+      }
 
     </div>
 
@@ -129,16 +120,10 @@
       <div>
         <p class="bn-section-label">YOUR STAY STARTS HERE</p>
 
-        <h2>
-          {{ hasSearched ? 'Matching Rooms' : 'Rooms worth discovering' }}
-        </h2>
+        <h2>Our guests' favourite rooms</h2>
 
         <p>
-          @if (hasSearched) {
-            {{ matchingCount }} rooms match your selected filters.
-          } @else {
-            Thoughtfully selected room categories from BookNest.
-          }
+          Rated highest by guests who have stayed with BookNest.
         </p>
       </div>
 
@@ -149,61 +134,31 @@
 
     </div>
 
-    @if (hasSearched) {
-
-      <button
-        type="button"
-        class="bn-clear-button"
-        (click)="clearSearch()">
-        Clear Search
-      </button>
-
-    }
-
-    @if (isLoading) {
+    @if (isLoading()) {
 
       <p class="bn-feedback" role="status">
         Loading rooms from BookNest...
       </p>
 
-    } @else if (errorMessage) {
+    } @else if (errorMessage()) {
 
       <div class="bn-feedback" role="alert">
-        <p>{{ errorMessage }}</p>
+        <p>{{ errorMessage() }}</p>
         <a routerLink="/rooms">Try the Rooms page</a>
-      </div>
-
-    } @else if (displayedRooms.length === 0) {
-
-      <div class="bn-feedback">
-
-        <h3>No matching rooms</h3>
-
-        <p>
-          Try another room type or reduce the number of guests.
-        </p>
-
-        <button
-          type="button"
-          class="bn-clear-button"
-          (click)="clearSearch()">
-          Show Featured Rooms
-        </button>
-
       </div>
 
     } @else {
 
       <div class="bn-room-grid">
 
-        @for (room of displayedRooms; track room.room_id) {
+        @for (room of featuredRooms(); track room.room_id) {
 
           <article class="bn-room-card">
 
             <div class="bn-room-image-wrap">
 
               <img
-                [src]="getRoomImage(room.room_type)"
+                [src]="room.room_type | roomImage"
                 [alt]="'Representative ' + room.room_type + ' room interior'"
                 loading="lazy"
               />
@@ -234,6 +189,8 @@
 
               </div>
 
+              <app-star-rating [value]="room.average_rating" />
+
               <p class="bn-room-description">
                 {{
                   room.room_information.description ||
@@ -245,7 +202,7 @@
 
                 <div class="bn-room-price">
 
-                  @if (getRoomPrice(room); as price) {
+                  @if (room.price_per_night; as price) {
 
                     <strong>£{{ price.toFixed(2) }}</strong>
                     <span>/ night</span>

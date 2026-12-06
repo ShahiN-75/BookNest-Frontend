@@ -1,160 +1,241 @@
-
 <main class="rooms-container">
 
-  <section class="rooms-header">
-    <h1>Explore Our Rooms</h1>
+  <header class="rooms-header">
+    <h1>Find your room</h1>
     <p>
-      Find the perfect room for your stay.
-      Browse our available rooms and choose
-      the one that suits your needs.
+      Choose your dates to see only the rooms that are free for your stay,
+      then narrow the list by room type, budget, guests and amenities.
     </p>
-  </section>
+  </header>
 
-  <section class="rooms-list">
-    <h2>Available Rooms ({{ rooms.length }})</h2>
+  <div class="rooms-layout">
 
-    <div class="room-filter">
+    <!-- FILTERS -->
+    <aside class="filters" aria-labelledby="filters-heading">
 
-      <div class="filter-field">
-        <label for="roomType">Room Type:</label>
-
-        <select id="roomType" #roomTypeSelect>
-          <option value="">All Rooms</option>
-          <option value="Standard Double">Standard Double</option>
-          <option value="Standard Twin">Standard Twin</option>
-          <option value="Superior Double">Superior Double</option>
-          <option value="Deluxe Double">Deluxe Double</option>
-          <option value="Family Room">Family Room</option>
-          <option value="Executive Room">Executive Room</option>
-          <option value="Suite">Suite</option>
-        </select>
+      <div class="filters-top">
+        <h2 id="filters-heading">Filters</h2>
+        <button type="button" class="filters-toggle bn-button secondary small"
+                [attr.aria-expanded]="filtersOpen()"
+                aria-controls="filters-form"
+                (click)="filtersOpen.set(!filtersOpen())">
+          {{ filtersOpen() ? 'Hide filters' : 'Show filters' }}
+        </button>
       </div>
 
-      <div class="filter-field">
-        <label for="maxPrice">Maximum Price (£):</label>
+      <form id="filters-form" [formGroup]="form" [class.open]="filtersOpen()"
+            (ngSubmit)="$event.preventDefault()" novalidate>
 
-        <input
-          type="number"
-          id="maxPrice"
-          min="0"
-          step="1"
-          placeholder="e.g. 150"
-          #maxPriceInput
-        />
-      </div>
+        <fieldset>
+          <legend>Your stay</legend>
 
-      <div class="filter-field">
-        <label for="guests">Number of Guests:</label>
+          <div class="bn-field">
+            <label for="checkIn">Check-in</label>
+            <input id="checkIn" type="date" formControlName="checkIn" [min]="today"
+                   (change)="onCheckInChange()"
+                   [attr.aria-invalid]="!!dateError"
+                   [attr.aria-describedby]="dateError ? 'date-error' : null" />
+          </div>
 
-        <input
-          type="number"
-          id="guests"
-          min="1"
-          step="1"
-          placeholder="e.g. 2"
-          #guestsInput
-        />
-      </div>
+          <div class="bn-field">
+            <label for="checkOut">Check-out</label>
+            <input id="checkOut" type="date" formControlName="checkOut" [min]="minCheckOut"
+                   [attr.aria-invalid]="!!dateError"
+                   [attr.aria-describedby]="dateError ? 'date-error' : null" />
+          </div>
 
-      <button
-        type="button"
-        (click)="filterByType(
-          roomTypeSelect.value,
-          maxPriceInput.value,
-          guestsInput.value
-        )">
-        Search Rooms
-      </button>
+          @if (dateError) {
+            <p id="date-error" class="bn-field-error" role="alert">{{ dateError }}</p>
+          }
 
-    </div>
-
-    @if (errorMessage) {
-      <p>{{ errorMessage }}</p>
-    } @else {
-
-      <div class="room-grid">
-
-        @for (room of paginatedRooms; track room.room_id) {
-
-          <article class="room-card">
-
-            <!-- Display image based on room type -->
-            <img
-              [src]="getRoomImage(room.room_type)"
-              [alt]="'Representative ' + room.room_type + ' room interior'"
-              class="room-image"
-              loading="lazy"
-            />
-
-            <h3>
-              {{ room.room_type }} - Room {{ room.room_number }}
-            </h3>
-
-            <p>
-              {{ room.room_information.description || 'No description available.' }}
-            </p>
-
-            <p>
-              <strong>Maximum Guests:</strong>
-              {{ room.room_information.occupancy.maximum_guests }}
-            </p>
-
-            <p>
-              <strong>Price:</strong>
-
-              @if (room.pricing.rate_plans[0]; as ratePlan) {
-                £{{ ratePlan.rate_details.base_price_per_night }} per night
-              } @else {
-                Price unavailable
+          <div class="bn-field">
+            <label for="guests">Guests</label>
+            <select id="guests" formControlName="guests">
+              <option [ngValue]="null">Any</option>
+              @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+                <option [ngValue]="n">{{ n }} {{ n === 1 ? 'guest' : 'guests' }}</option>
               }
-            </p>
+            </select>
+          </div>
+        </fieldset>
 
-            <p>
-              <strong>Status:</strong>
-              {{ room.room_management.availability.current_status }}
-            </p>
+        <fieldset>
+          <legend>Room type</legend>
+          @for (type of roomTypes(); track type.room_type) {
+            <label class="check">
+              <input type="checkbox"
+                     [checked]="selectedTypes().includes(type.room_type)"
+                     (change)="toggleRoomType(type.room_type, $any($event.target).checked)" />
+              <span>{{ type.room_type }}</span>
+              <span class="check-meta">from £{{ type.min_price }}</span>
+            </label>
+          } @empty {
+            <p class="bn-hint">Loading room types…</p>
+          }
+        </fieldset>
 
-            <a
-              [routerLink]="['/rooms', room.room_id]"
-              class="details-link">
-              View Details
-            </a>
+        <fieldset>
+          <legend>Price per night (£)</legend>
+          <div class="price-row">
+            <div class="bn-field">
+              <label for="minPrice">Min</label>
+              <input id="minPrice" type="number" min="0" step="5" inputmode="numeric"
+                     formControlName="minPrice" placeholder="0"
+                     [attr.aria-invalid]="!!priceError"
+                     [attr.aria-describedby]="priceError ? 'price-error' : null" />
+            </div>
+            <div class="bn-field">
+              <label for="maxPrice">Max</label>
+              <input id="maxPrice" type="number" min="0" step="5" inputmode="numeric"
+                     formControlName="maxPrice" placeholder="Any"
+                     [attr.aria-invalid]="!!priceError"
+                     [attr.aria-describedby]="priceError ? 'price-error' : null" />
+            </div>
+          </div>
+          @if (priceError) {
+            <p id="price-error" class="bn-field-error" role="alert">{{ priceError }}</p>
+          }
+        </fieldset>
 
-          </article>
+        <fieldset>
+          <legend>Amenities</legend>
+          @for (amenity of amenities(); track amenity) {
+            <label class="check">
+              <input type="checkbox"
+                     [checked]="selectedAmenities().includes(amenity)"
+                     (change)="toggleAmenity(amenity, $any($event.target).checked)" />
+              <span>{{ amenity }}</span>
+            </label>
+          }
+        </fieldset>
 
-        } @empty {
-          <p>No rooms to display.</p>
-        }
+        <button type="button" class="bn-button secondary clear-all" (click)="clearFilters()">
+          Clear all filters
+        </button>
+      </form>
+    </aside>
 
+    <!-- RESULTS -->
+    <section class="results" aria-labelledby="results-heading">
+
+      <div class="results-toolbar">
+        <div class="bn-field search-field">
+          <label for="keyword">Search</label>
+          <input id="keyword" type="search" [formControl]="form.controls.q"
+                 placeholder="Room number, type or description" />
+        </div>
+
+        <div class="bn-field sort-field">
+          <label for="sort">Sort by</label>
+          <select id="sort" [formControl]="form.controls.sort">
+            @for (option of sortOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
       </div>
 
-      <!-- Pagination controls -->
-      @if (totalPages > 1) {
-        <div class="pagination">
+      <h2 id="results-heading" class="results-heading" aria-live="polite">
+        @if (isLoading()) {
+          Searching…
+        } @else if (result(); as page) {
+          {{ page.total }} {{ page.total === 1 ? 'room' : 'rooms' }}
+          @if (stayNights()) {
+            available for {{ stayNights() }} {{ stayNights() === 1 ? 'night' : 'nights' }}
+          } @else {
+            found
+          }
+        }
+      </h2>
 
-          <button
-            type="button"
-            (click)="previousPage()"
-            [disabled]="currentPage === 1">
-            Previous
-          </button>
-
-          <span>
-            Page {{ currentPage }} of {{ totalPages }}
-          </span>
-
-          <button
-            type="button"
-            (click)="nextPage()"
-            [disabled]="currentPage === totalPages">
-            Next
-          </button>
-
-        </div>
+      @if (activeFilters().length) {
+        <ul class="chips" aria-label="Active filters">
+          @for (chip of activeFilters(); track chip.key + (chip.value ?? '')) {
+            <li>
+              <button type="button" class="chip" (click)="removeFilter(chip)"
+                      [attr.aria-label]="'Remove filter ' + chip.label">
+                {{ chip.label }} <span aria-hidden="true">×</span>
+              </button>
+            </li>
+          }
+        </ul>
       }
 
-    }
+      @if (errorMessage()) {
+        <div class="bn-alert error" role="alert">
+          {{ errorMessage() }}
+          <button type="button" class="bn-button small" (click)="clearFilters()">Reset search</button>
+        </div>
+      } @else if (!isLoading() && rooms().length === 0) {
+        <div class="empty-state">
+          <h3>No rooms match your search</h3>
+          <p>Try different dates, a higher budget or fewer amenities.</p>
+          <button type="button" class="bn-button" (click)="clearFilters()">Clear all filters</button>
+        </div>
+      } @else {
+        <div class="room-grid" [attr.aria-busy]="isLoading()">
+          @for (room of rooms(); track room.room_id) {
+            <article class="room-card">
+              <img [src]="room.room_type | roomImage"
+                   [alt]="'Representative ' + room.room_type + ' room interior'"
+                   class="room-image" loading="lazy" />
 
-  </section>
+              <div class="room-body">
+                <div class="room-title">
+                  <h3>{{ room.room_type }}</h3>
+                  <span class="room-number">Room {{ room.room_number }}</span>
+                </div>
 
+                <div class="room-rating">
+                  <app-star-rating [value]="room.average_rating" />
+                  <span class="review-count">
+                    {{ room.review_count ? '(' + room.review_count + (room.review_count === 1 ? ' review)' : ' reviews)') : 'No reviews yet' }}
+                  </span>
+                </div>
+
+                <p class="room-description">
+                  {{ room.room_information.description || 'A comfortable BookNest room.' }}
+                </p>
+
+                <ul class="room-facts">
+                  <li>Sleeps {{ room.room_information.occupancy.maximum_guests }}</li>
+                  @for (amenity of (room.amenities ?? []).slice(0, 3); track amenity) {
+                    <li>{{ amenity }}</li>
+                  }
+                </ul>
+
+                @if (room.room_management.availability.current_status !== 'available') {
+                  <p class="bn-badge no_show">Temporarily unavailable</p>
+                }
+
+                <div class="room-footer">
+                  <p class="room-price">
+                    @if (room.price_per_night) {
+                      <strong>£{{ room.price_per_night.toFixed(2) }}</strong> <span>/ night</span>
+                      @if (stayNights()) {
+                        <span class="stay-total">£{{ (room.price_per_night * stayNights()).toFixed(2) }} total</span>
+                      }
+                    } @else {
+                      <span>Price on request</span>
+                    }
+                  </p>
+
+                  <a [routerLink]="['/rooms', room.room_id]" [queryParams]="bookingQueryParams()"
+                     class="bn-button small"
+                     [attr.aria-label]="'View ' + room.room_type + ' room ' + room.room_number">
+                    View &amp; book
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (result(); as page) {
+          <app-pagination [page]="page.page" [pages]="page.pages"
+                          label="Room results pages" (pageChange)="goToPage($event)" />
+        }
+      }
+    </section>
+  </div>
 </main>

@@ -19,111 +19,109 @@
 
     </div>
 
-    @if (successMessage) {
-      <p class="admin-success" role="status">
-        {{ successMessage }}
-      </p>
-    }
-
-    @if (errorMessage) {
-      <p class="admin-error" role="alert">
-        {{ errorMessage }}
-      </p>
-    }
-
-    <div class="booking-filters">
+    <form class="booking-filters" [formGroup]="filterForm" (ngSubmit)="$event.preventDefault()" novalidate
+          aria-label="Filter bookings">
 
       <div class="filter-field">
-
-        <label for="bookingSearch">
-          Search Bookings
-        </label>
-
-        <input
-          id="bookingSearch"
-          type="search"
-          placeholder="Booking ID, room or customer ID"
-          #bookingSearch
-          (input)="searchTerm = bookingSearch.value"
-        />
-
+        <label for="bookingSearch">Search</label>
+        <input id="bookingSearch" type="search" formControlName="q"
+               placeholder="Booking ID, room or customer ID" />
       </div>
 
       <div class="filter-field">
-
-        <label for="bookingStatus">
-          Booking Status
-        </label>
-
-        <select
-          id="bookingStatus"
-          #statusSelect
-          (change)="selectedStatus = statusSelect.value">
-
-          <option value="">All Statuses</option>
-
-          @for (status of bookingStatuses; track status) {
-            <option [value]="status">
-              {{ status }}
-            </option>
+        <label for="bookingRoomType">Room type</label>
+        <select id="bookingRoomType" formControlName="roomType">
+          <option value="">All room types</option>
+          @for (type of roomTypes(); track type) {
+            <option [value]="type">{{ type }}</option>
           }
-
         </select>
-
       </div>
 
-    </div>
-
-    @if (isLoading) {
-
-      <p>Loading bookings...</p>
-
-    } @else {
-
-      <div class="booking-counts">
-
-        <span>
-          Total Bookings: {{ bookings.length }}
-        </span>
-
-        <span>
-          Showing: {{ filteredBookings.length }}
-        </span>
-
+      <div class="filter-field">
+        <label for="bookingFrom">Check-in from</label>
+        <input id="bookingFrom" type="date" formControlName="from" />
       </div>
 
-      @if (filteredBookings.length === 0) {
+      <div class="filter-field">
+        <label for="bookingTo">Check-in to</label>
+        <input id="bookingTo" type="date" formControlName="to"
+               [attr.aria-invalid]="!!dateRangeError"
+               [attr.aria-describedby]="dateRangeError ? 'range-error' : null" />
+      </div>
+
+      <div class="filter-field">
+        <label for="bookingSort">Sort by</label>
+        <select id="bookingSort" formControlName="sort">
+          <option value="check_in_desc">Newest check-in</option>
+          <option value="check_in_asc">Oldest check-in</option>
+          <option value="total_desc">Highest value</option>
+        </select>
+      </div>
+
+      <fieldset class="status-filter">
+        <legend>Status</legend>
+        @for (status of statuses; track status) {
+          <label class="status-check">
+            <input type="checkbox" [checked]="selectedStatuses().includes(status)"
+                   (change)="toggleStatus(status, $any($event.target).checked)" />
+            {{ status | statusLabel }}
+          </label>
+        }
+      </fieldset>
+
+      <button type="button" class="bn-button secondary small" (click)="clearFilters()">Clear filters</button>
+    </form>
+
+    @if (dateRangeError) {
+      <p id="range-error" class="bn-field-error" role="alert">{{ dateRangeError }}</p>
+    }
+
+    @if (errorMessage()) {
+      <p class="admin-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    @if (isLoading() && !result()) {
+
+      <p role="status">Loading bookings…</p>
+
+    } @else if (result(); as page) {
+
+      <div class="booking-counts" aria-live="polite">
+        <span>{{ page.total }} matching bookings</span>
+        <span>Page {{ page.page }} of {{ page.pages }}</span>
+      </div>
+
+      @if (page.items.length === 0) {
 
         <div class="empty-results">
           <h2>No bookings found</h2>
-          <p>Try changing your search or status filter.</p>
+          <p>Try changing your search or filters.</p>
         </div>
 
       } @else {
 
         <div class="bookings-table-wrapper">
 
-          <table class="bookings-table">
+          <table class="bookings-table" [attr.aria-busy]="isLoading()">
+            <caption class="sr-only">Bookings, page {{ page.page }} of {{ page.pages }}</caption>
 
             <thead>
               <tr>
-                <th>Booking ID</th>
-                <th>Customer ID</th>
-                <th>Room</th>
-                <th>Check-in</th>
-                <th>Check-out</th>
-                <th>Status</th>
-                <th>Total Price</th>
-                <th>Action</th>
+                <th scope="col">Booking ID</th>
+                <th scope="col">Customer ID</th>
+                <th scope="col">Room</th>
+                <th scope="col">Check-in</th>
+                <th scope="col">Check-out</th>
+                <th scope="col">Status</th>
+                <th scope="col">Total Price</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
 
             <tbody>
 
-              @for (
-                booking of filteredBookings;
-                track booking.booking_id
-              ) {
+              @for (booking of page.items; track booking.booking_id) {
 
                 <tr>
 
@@ -154,13 +152,8 @@
                   </td>
 
                   <td>
-                    <span
-                      class="status-badge"
-                      [class.status-confirmed]="booking.reservation.status === 'confirmed'"
-                      [class.status-cancelled]="booking.reservation.status === 'cancelled'">
-
-                      {{ booking.reservation.status }}
-
+                    <span class="bn-badge" [class]="'bn-badge ' + booking.reservation.status">
+                      {{ booking.reservation.status | statusLabel }}
                     </span>
                   </td>
 
@@ -170,29 +163,38 @@
 
                   <td>
 
-                    @if (booking.reservation.status === 'confirmed') {
+                    <div class="row-actions">
+                      @for (action of nextStatuses(booking); track action.value) {
+                        <button type="button" class="bn-button small secondary"
+                                [disabled]="busyBookingId() !== null"
+                                (click)="changeStatus(booking, action.value, action.label)"
+                                [attr.aria-label]="action.label + ' booking ' + booking.booking_id">
+                          {{ action.label }}
+                        </button>
+                      }
 
-                      <button
-                        type="button"
-                        class="cancel-button"
-                        (click)="cancelBooking(booking)"
-                        [disabled]="cancellingBookingId !== null">
+                      @if (booking.reservation.status === 'confirmed') {
+                        <button type="button" class="bn-button small danger"
+                                [disabled]="busyBookingId() !== null"
+                                (click)="cancelBooking(booking)"
+                                [attr.aria-label]="'Cancel booking ' + booking.booking_id">
+                          Cancel
+                        </button>
+                      }
 
-                        {{
-                          cancellingBookingId === booking.booking_id
-                            ? 'Cancelling...'
-                            : 'Cancel'
-                        }}
+                      @if (booking.reservation.status === 'cancelled') {
+                        <button type="button" class="bn-button small secondary"
+                                [disabled]="busyBookingId() !== null"
+                                (click)="deleteBooking(booking)"
+                                [attr.aria-label]="'Delete booking ' + booking.booking_id">
+                          Delete
+                        </button>
+                      }
 
-                      </button>
-
-                    } @else {
-
-                      <span class="no-action">
-                        —
-                      </span>
-
-                    }
+                      @if (nextStatuses(booking).length === 0 && booking.reservation.status !== 'confirmed' && booking.reservation.status !== 'cancelled') {
+                        <span class="no-action" aria-label="No actions">—</span>
+                      }
+                    </div>
 
                   </td>
 
@@ -205,6 +207,8 @@
           </table>
 
         </div>
+
+        <app-pagination [page]="page.page" [pages]="page.pages" label="Booking pages" (pageChange)="goToPage($event)" />
 
       }
 

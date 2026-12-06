@@ -1,137 +1,155 @@
-
 <main class="booking-page">
 
-  <a routerLink="/rooms" class="back-link">
-    ← Back to Rooms
+  <a [routerLink]="['/rooms', roomId]" class="back-link">
+    <span aria-hidden="true">←</span> Back to room
   </a>
 
-  <section class="booking-card">
+  <section class="booking-card" aria-labelledby="booking-title">
 
-    <h1>Book Your Room</h1>
+    @if (createdBooking(); as booking) {
 
-    @if (isLoading) {
+      <div class="booking-success">
+        <h1 id="booking-title"><span aria-hidden="true">✓</span> Booking confirmed</h1>
+        <p>Thank you{{ auth.displayName() ? ', ' + auth.displayName() : '' }}! Your room is reserved.</p>
 
-      <p>Loading room information...</p>
+        <dl class="confirmation">
+          <div><dt>Booking reference</dt><dd>#{{ booking.booking_id }}</dd></div>
+          <div><dt>Room</dt><dd>{{ booking.room_type }}, room {{ booking.room_number }}</dd></div>
+          <div><dt>Check-in</dt><dd>{{ booking.reservation.stay.check_in }}</dd></div>
+          <div><dt>Check-out</dt><dd>{{ booking.reservation.stay.check_out }}</dd></div>
+          <div><dt>Nights</dt><dd>{{ booking.reservation.stay.total_nights }}</dd></div>
+          <div><dt>Meal plan</dt><dd>{{ mealLabel(booking.booking_preferences?.meal?.code) }}</dd></div>
+          <div class="total"><dt>Total paid on arrival</dt><dd>£{{ booking.payment_summary.pricing.total_price.toFixed(2) }}</dd></div>
+        </dl>
 
-    } @else if (createdBookingId !== null) {
-
-      <div class="booking-success" role="status">
-
-        <h2>Booking Confirmed!</h2>
-
-        <p>Your reservation was created successfully.</p>
-
-        <p>
-          <strong>Booking Reference:</strong>
-          {{ createdBookingId }}
-        </p>
-
-        <p>
-          Please save this booking reference.
-        </p>
-
-        <a routerLink="/rooms">
-          Explore More Rooms
-        </a>
-
+        <div class="success-actions">
+          <a routerLink="/my-bookings" class="bn-button">View my bookings</a>
+          <a routerLink="/rooms" class="bn-button secondary">Book another room</a>
+        </div>
       </div>
-
-    } @else if (room; as selectedRoom) {
-
-      <h2>
-        {{ selectedRoom.room_type }}
-        — Room {{ selectedRoom.room_number }}
-      </h2>
-
-      <p class="room-price">
-        £{{ pricePerNight }} per night
-      </p>
-
-      <p>
-        Maximum Guests:
-        {{ selectedRoom.room_information.occupancy.maximum_guests }}
-      </p>
-
-      @if (errorMessage) {
-        <p class="booking-error" role="alert">
-          {{ errorMessage }}
-        </p>
-      }
-
-      <form
-        [formGroup]="form"
-        (ngSubmit)="submitBooking()">
-
-        <div class="date-grid">
-
-          <div>
-            <label for="checkIn">Check-in Date</label>
-
-            <input
-              id="checkIn"
-              type="date"
-              formControlName="checkIn"
-              [min]="today"
-            />
-          </div>
-
-          <div>
-            <label for="checkOut">Check-out Date</label>
-
-            <input
-              id="checkOut"
-              type="date"
-              formControlName="checkOut"
-              [min]="form.controls.checkIn.value || today"
-            />
-          </div>
-
-        </div>
-
-        <div class="booking-summary">
-
-          <h3>Booking Summary</h3>
-
-          <p>
-            <span>Room:</span>
-            <strong>{{ selectedRoom.room_type }}</strong>
-          </p>
-
-          <p>
-            <span>Number of Nights:</span>
-            <strong>{{ totalNights }}</strong>
-          </p>
-
-          <p>
-            <span>Price per Night:</span>
-            <strong>£{{ pricePerNight }}</strong>
-          </p>
-
-          <p class="total-price">
-            <span>Total Price:</span>
-            <strong>£{{ totalPrice.toFixed(2) }}</strong>
-          </p>
-
-        </div>
-
-        <button
-          type="submit"
-          [disabled]="isSubmitting || form.invalid || totalNights < 1">
-
-          {{ isSubmitting ? 'Creating Booking...' : 'Confirm Booking' }}
-
-        </button>
-
-      </form>
 
     } @else {
 
-      <p class="booking-error">
-        {{ errorMessage || 'Room unavailable.' }}
-      </p>
+      <h1 id="booking-title">Book your stay</h1>
 
+      @if (isLoading()) {
+        <p role="status">Loading room information…</p>
+
+      } @else if (room(); as selectedRoom) {
+
+        <div class="room-summary">
+          <img [src]="selectedRoom.room_type | roomImage" alt="" />
+          <div>
+            <h2>{{ selectedRoom.room_type }} — Room {{ selectedRoom.room_number }}</h2>
+            <p class="room-price">£{{ pricePerNight.toFixed(2) }} per night · sleeps {{ maxGuests() }}</p>
+          </div>
+        </div>
+
+        @if (errorMessage()) {
+          <p class="bn-alert error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submitBooking()" novalidate>
+
+          <fieldset>
+            <legend>Dates</legend>
+            <div class="date-grid">
+              <div class="bn-field">
+                <label for="checkIn">Check-in date</label>
+                <input id="checkIn" type="date" formControlName="checkIn" [min]="today" required
+                       (change)="onCheckInChange()"
+                       [attr.aria-invalid]="!!dateError || (form.controls.checkIn.touched && form.controls.checkIn.invalid)"
+                       aria-describedby="date-feedback" />
+              </div>
+              <div class="bn-field">
+                <label for="checkOut">Check-out date</label>
+                <input id="checkOut" type="date" formControlName="checkOut" [min]="minCheckOut" required
+                       [attr.aria-invalid]="!!dateError || (form.controls.checkOut.touched && form.controls.checkOut.invalid)"
+                       aria-describedby="date-feedback" />
+              </div>
+            </div>
+
+            <div id="date-feedback" aria-live="polite">
+              @if (dateError) {
+                <p class="bn-field-error">{{ dateError }}</p>
+              } @else if (checking()) {
+                <p class="bn-hint">Checking availability…</p>
+              } @else if (availability(); as result) {
+                @if (result.available) {
+                  <p class="available-yes"><span aria-hidden="true">✓</span> The room is free for these dates.</p>
+                } @else {
+                  <p class="bn-field-error">{{ result.reason }}</p>
+                }
+              } @else if (form.controls.checkIn.touched && !form.controls.checkIn.value) {
+                <p class="bn-field-error">Please choose your dates.</p>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Guests</legend>
+            <div class="date-grid">
+              <div class="bn-field">
+                <label for="adults">Adults</label>
+                <select id="adults" formControlName="adults"
+                        [attr.aria-invalid]="!!guestError" aria-describedby="guest-feedback">
+                  @for (n of range(maxGuests(), 1); track n) {
+                    <option [ngValue]="n">{{ n }}</option>
+                  }
+                </select>
+              </div>
+              <div class="bn-field">
+                <label for="children">Children</label>
+                <select id="children" formControlName="children"
+                        [attr.aria-invalid]="!!guestError" aria-describedby="guest-feedback">
+                  @for (n of range(maxGuests() - 1); track n) {
+                    <option [ngValue]="n">{{ n }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div id="guest-feedback" aria-live="polite">
+              @if (guestError) {
+                <p class="bn-field-error">{{ guestError }}</p>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Extras</legend>
+            <div class="bn-field">
+              <label for="mealCode">Meal plan</label>
+              <select id="mealCode" formControlName="mealCode">
+                @for (plan of mealPlans; track plan.code) {
+                  <option [value]="plan.code">{{ plan.label }}</option>
+                }
+              </select>
+            </div>
+
+            <label class="checkbox">
+              <input type="checkbox" formControlName="parking" />
+              I need a parking space
+            </label>
+          </fieldset>
+
+          <div class="booking-summary" aria-live="polite">
+            <h3>Booking summary</h3>
+            <p><span>Room</span><strong>{{ selectedRoom.room_type }} {{ selectedRoom.room_number }}</strong></p>
+            <p><span>Guests</span><strong>{{ totalGuests }}</strong></p>
+            <p><span>Nights</span><strong>{{ nights }}</strong></p>
+            <p><span>Price per night</span><strong>£{{ pricePerNight.toFixed(2) }}</strong></p>
+            <p class="total-price"><span>Total</span><strong>£{{ totalPrice.toFixed(2) }}</strong></p>
+            <p class="bn-hint">Pay at the hotel. Free cancellation until your stay starts.</p>
+          </div>
+
+          <button type="submit" class="bn-button confirm-button" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Confirming…' : 'Confirm booking' }}
+          </button>
+        </form>
+
+      } @else {
+        <p class="bn-alert error" role="alert">{{ errorMessage() || 'Room unavailable.' }}</p>
+      }
     }
-
   </section>
-
 </main>

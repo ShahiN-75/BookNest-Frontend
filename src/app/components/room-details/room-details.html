@@ -1,148 +1,165 @@
-
 <main class="room-details-container">
 
   <a routerLink="/rooms" class="back-link">
-    ← Back to Rooms
+    <span aria-hidden="true">←</span> Back to rooms
   </a>
 
-  @if (isLoading) {
-    <p>Loading room details...</p>
+  @if (isLoading()) {
+    <p role="status">Loading room details…</p>
 
-  } @else if (errorMessage) {
-    <p>{{ errorMessage }}</p>
+  } @else if (errorMessage()) {
+    <div class="bn-alert error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <a routerLink="/rooms" class="bn-button small">Browse all rooms</a>
+    </div>
 
-  } @else if (room; as selectedRoom) {
+  } @else if (room(); as selectedRoom) {
 
-    <section class="room-details">
+    <div class="details-layout">
 
-      <h1>
-        {{ selectedRoom.room_type }} - Room {{ selectedRoom.room_number }}
-      </h1>
+      <section class="room-details" aria-labelledby="room-title">
 
-      <!-- Room Image -->
-      <img
-        [src]="getRoomImage(selectedRoom.room_type)"
-        [alt]="'Representative ' + selectedRoom.room_type + ' room interior'"
-        class="room-detail-image"
-        decoding="async"
-      />
+        <h1 id="room-title">
+          {{ selectedRoom.room_type }} <span class="room-number">Room {{ selectedRoom.room_number }}</span>
+        </h1>
 
-      <p class="room-image-note">
-        Image is representative of this room category.
-      </p>
+        <div class="room-meta">
+          <app-star-rating [value]="selectedRoom.average_rating" />
+          <span>
+            {{ selectedRoom.review_count ? selectedRoom.review_count + (selectedRoom.review_count === 1 ? ' guest review' : ' guest reviews') : 'No reviews yet' }}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Sleeps {{ selectedRoom.room_information.occupancy.maximum_guests }}</span>
+        </div>
 
-      <!-- Room Description -->
-      <p>
-        {{ selectedRoom.room_information.description || 'No description available.' }}
-      </p>
+        <img
+          [src]="selectedRoom.room_type | roomImage"
+          [alt]="'Representative ' + selectedRoom.room_type + ' room interior'"
+          class="room-detail-image"
+          decoding="async"
+        />
 
-      <!-- Room Information -->
-      <h2>Room Information</h2>
+        <p class="room-image-note">Image is representative of this room category.</p>
 
-      <p>
-        <strong>Room Number:</strong>
-        {{ selectedRoom.room_number }}
-      </p>
+        <h2>About this room</h2>
+        <p>{{ selectedRoom.room_information.description || 'No description available.' }}</p>
 
-      <p>
-        <strong>Room Type:</strong>
-        {{ selectedRoom.room_type }}
-      </p>
+        <h2>Amenities</h2>
 
-      <p>
-        <strong>Maximum Guests:</strong>
-        {{ selectedRoom.room_information.occupancy.maximum_guests }}
-      </p>
-
-      <!-- Pricing -->
-      <h2>Pricing</h2>
-
-      @if (selectedRoom.pricing.rate_plans[0]; as ratePlan) {
-
-        <p>
-          <strong>Rate Plan:</strong>
-          {{ ratePlan.plan_name }}
-        </p>
-
-        <p>
-          <strong>Price:</strong>
-          £{{ ratePlan.rate_details.base_price_per_night }} per night
-        </p>
-
-      } @else {
-        <p>Pricing information is unavailable.</p>
-      }
-
-      <!-- Room Amenities -->
-      <h2>Room Amenities</h2>
-
-      @if (selectedRoom.facilities?.amenity_groups; as amenityGroups) {
-
-        @for (group of amenityGroups; track group.category) {
-
-          <div class="amenity-group">
-
-            <h3>{{ group.category }}</h3>
-
-            <ul>
-              @for (item of group.items; track item.name) {
-
-                <li>
-                  {{ item.name }} -
-                  {{ item.available ? 'Available' : 'Unavailable' }}
-                </li>
-
-              }
-            </ul>
-
+        @if (selectedRoom.facilities?.amenity_groups; as amenityGroups) {
+          <div class="amenity-grid">
+            @for (group of amenityGroups; track group.category) {
+              <div class="amenity-group">
+                <h3>{{ group.category }}</h3>
+                <ul>
+                  @for (item of group.items; track item.name) {
+                    <li [class.unavailable]="!item.available">
+                      <span aria-hidden="true">{{ item.available ? '✓' : '✕' }}</span>
+                      {{ item.name }}
+                      @if (!item.available) { <span class="sr-only">(not available)</span> }
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @empty {
+              <p>No amenities listed for this room.</p>
+            }
           </div>
-
-        } @empty {
-          <p>No amenities listed for this room.</p>
+        } @else {
+          <p>Amenity information is unavailable.</p>
         }
 
-      } @else {
-        <p>Amenity information is unavailable.</p>
-      }
+        <app-room-reviews [roomId]="selectedRoom.room_id"></app-room-reviews>
+      </section>
 
-      <!-- Room Availability -->
-      <h2>Availability</h2>
+      <!-- BOOKING PANEL -->
+      <aside class="booking-panel" aria-labelledby="booking-panel-title">
+        <h2 id="booking-panel-title">
+          @if (selectedRoom.price_per_night) {
+            <strong>£{{ selectedRoom.price_per_night.toFixed(2) }}</strong> <span>/ night</span>
+          } @else {
+            Price on request
+          }
+        </h2>
 
-      <p>
-        <strong>Current Status:</strong>
-        {{ selectedRoom.room_management.availability.current_status }}
-      </p>
+        @if (!isOpen()) {
+          <p class="bn-alert info">This room is temporarily closed for maintenance and cannot be booked.</p>
+        } @else {
+          <form [formGroup]="stayForm" (ngSubmit)="continueToBooking()" novalidate>
+            <div class="date-row">
+              <div class="bn-field">
+                <label for="detail-check-in">Check-in</label>
+                <input id="detail-check-in" type="date" formControlName="checkIn" [min]="today"
+                       (change)="onCheckInChange()" required
+                       [attr.aria-invalid]="!!dateError"
+                       [attr.aria-describedby]="dateError ? 'detail-date-error' : null" />
+              </div>
+              <div class="bn-field">
+                <label for="detail-check-out">Check-out</label>
+                <input id="detail-check-out" type="date" formControlName="checkOut" [min]="minCheckOut" required
+                       [attr.aria-invalid]="!!dateError"
+                       [attr.aria-describedby]="dateError ? 'detail-date-error' : null" />
+              </div>
+            </div>
 
-      <!-- Book This Room Button -->
-      @if (
-        selectedRoom.room_management.availability.current_status
-          .trim().toLowerCase() === 'available'
-      ) {
+            @if (dateError) {
+              <p id="detail-date-error" class="bn-field-error" role="alert">{{ dateError }}</p>
+            }
 
-        <a
-          [routerLink]="['/book', selectedRoom.room_id]"
-          class="book-now-link">
-          Book This Room
-        </a>
+            <div class="bn-field">
+              <label for="detail-guests">Guests</label>
+              <select id="detail-guests" formControlName="guests">
+                @for (n of guestOptions(); track n) {
+                  <option [ngValue]="n">{{ n }} {{ n === 1 ? 'guest' : 'guests' }}</option>
+                }
+              </select>
+            </div>
 
-      } @else {
+            <div class="availability" aria-live="polite">
+              @if (checkingAvailability()) {
+                <p class="bn-hint">Checking availability…</p>
+              } @else if (availabilityError()) {
+                <p class="bn-field-error">{{ availabilityError() }}</p>
+              } @else if (availability(); as result) {
+                @if (result.available) {
+                  <p class="available-yes"><span aria-hidden="true">✓</span> Available for your dates</p>
+                  <dl class="price-breakdown">
+                    <div>
+                      <dt>£{{ result.price_per_night?.toFixed(2) }} × {{ result.total_nights }} nights</dt>
+                      <dd>£{{ result.total_price?.toFixed(2) }}</dd>
+                    </div>
+                    <div class="total">
+                      <dt>Total</dt>
+                      <dd>£{{ result.total_price?.toFixed(2) }}</dd>
+                    </div>
+                  </dl>
+                } @else {
+                  <p class="available-no">{{ result.reason }}</p>
+                }
+              } @else {
+                <p class="bn-hint">Choose your dates to see the total price.</p>
+              }
+            </div>
 
-        <p class="room-unavailable">
-          This room is currently unavailable for booking.
-        </p>
+            <button type="submit" class="bn-button book-button"
+                    [disabled]="!availability()?.available || checkingAvailability()">
+              {{ auth.isLoggedIn() ? 'Continue to book' : 'Log in to book' }}
+            </button>
+          </form>
 
-      }
-
-    <!-- Guest Reviews -->
-    <app-room-reviews
-      [roomId]="selectedRoom.room_id">
-    </app-room-reviews>
-
-
-    </section>
-
-  } @else {
-    <p>Room details are unavailable.</p>
+          @if (availability()?.booked_ranges?.length) {
+            <details class="booked-dates">
+              <summary>Dates already booked</summary>
+              <ul>
+                @for (range of availability()!.booked_ranges.slice(0, 8); track range.check_in) {
+                  <li>{{ range.check_in }} to {{ range.check_out }}</li>
+                }
+              </ul>
+            </details>
+          }
+        }
+      </aside>
+    </div>
   }
 
 </main>

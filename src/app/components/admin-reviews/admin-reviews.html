@@ -276,6 +276,15 @@
 
               <button
                 type="button"
+                class="view-room-link"
+                (click)="toggleVisibility(review)"
+                [disabled]="deletingReviewId !== null"
+                [attr.aria-label]="(review.review_management.status === 'hidden' ? 'Publish' : 'Hide') + ' review ' + review.review_id">
+                {{ review.review_management.status === 'hidden' ? 'Publish' : 'Hide' }}
+              </button>
+
+              <button
+                type="button"
                 class="delete-button"
                 (click)="deleteReview(review)"
                 [disabled]="deletingReviewId !== null">

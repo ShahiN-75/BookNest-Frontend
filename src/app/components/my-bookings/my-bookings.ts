@@ -1,97 +1,134 @@
-
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
 import {
   Booking,
-  BookingDataService
+  BookingDataService,
+  MyBookingsFilter,
+  mealLabel,
+  partyCount
 } from '../../services/booking-data';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog';
+import { ToastService } from '../../core/services/toast';
+import { apiErrorMessage } from '../../core/services/api-error';
+import { StatusLabelPipe } from '../../shared/pipes/status-label-pipe';
 
 @Component({
   selector: 'app-my-bookings',
-  imports: [RouterLink],
+  imports: [RouterLink, StatusLabelPipe],
   templateUrl: './my-bookings.html',
   styleUrl: './my-bookings.css'
 })
 export class MyBookings implements OnInit {
 
   private bookingService = inject(BookingDataService);
+  private confirm = inject(ConfirmDialogService);
+  private toast = inject(ToastService);
 
-  bookings: Booking[] = [];
+  readonly tabs: { value: MyBookingsFilter; label: string }[] = [
+    { value: 'upcoming', label: 'Upcoming' },
+    { value: 'past', label: 'Past stays' },
+    { value: 'cancelled', label: 'Cancelled' }
+  ];
 
-  isLoading = true;
-  cancellingBookingId: number | null = null;
+  readonly partyCount = partyCount;
+  readonly mealLabel = mealLabel;
 
-  errorMessage = '';
-  successMessage = '';
+  readonly activeTab = signal<MyBookingsFilter>('upcoming');
+  readonly bookings = signal<Booking[]>([]);
+  readonly isLoading = signal(true);
+  readonly busyBookingId = signal<number | null>(null);
+  readonly errorMessage = signal('');
 
   ngOnInit(): void {
     this.loadBookings();
   }
 
-  // Retrieve the customer's reservations
+  selectTab(tab: MyBookingsFilter): void {
+    this.activeTab.set(tab);
+    this.loadBookings();
+  }
+
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern)
+  onTabKeydown(event: KeyboardEvent, index: number): void {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+
+    if (!step) {
+      return;
+    }
+
+    event.preventDefault();
+    const next = (index + step + this.tabs.length) % this.tabs.length;
+    this.selectTab(this.tabs[next].value);
+    document.getElementById(`tab-${this.tabs[next].value}`)?.focus();
+  }
+
+  // The API filters bookings by ?status=upcoming|past|cancelled
   loadBookings(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
 
-    this.isLoading = true;
-    this.errorMessage = '';
-
-    this.bookingService.getMyBookings().subscribe({
-      next: (data) => {
-        this.bookings = data;
-        this.isLoading = false;
+    this.bookingService.getMyBookings(this.activeTab()).subscribe({
+      next: data => {
+        this.bookings.set(data);
+        this.isLoading.set(false);
       },
-
-      error: (error: HttpErrorResponse) => {
-        this.errorMessage =
-          error.error?.message ||
-          'Unable to load your bookings.';
-
-        this.isLoading = false;
+      error: error => {
+        this.errorMessage.set(apiErrorMessage(error, 'Unable to load your bookings.'));
+        this.isLoading.set(false);
       }
     });
   }
 
-  // Cancel a reservation
-  cancelBooking(bookingId: number): void {
-
-    if (this.cancellingBookingId !== null) {
-      return;
-    }
-
-    const confirmed = window.confirm(
-      'Are you sure you want to cancel this booking?'
-    );
+  async cancelBooking(booking: Booking): Promise<void> {
+    const confirmed = await this.confirm.ask({
+      title: 'Cancel this booking?',
+      message: `Booking #${booking.booking_id} for ${booking.reservation.stay.check_in} will be cancelled and the room released.`,
+      confirmText: 'Cancel booking',
+      cancelText: 'Keep booking',
+      danger: true
+    });
 
     if (!confirmed) {
       return;
     }
 
-    this.errorMessage = '';
-    this.successMessage = '';
-    this.cancellingBookingId = bookingId;
+    this.busyBookingId.set(booking.booking_id);
 
-    this.bookingService.cancelBooking(bookingId)
-      .pipe(
-        finalize(() => {
-          this.cancellingBookingId = null;
-        })
-      )
+    this.bookingService.cancelBooking(booking.booking_id)
+      .pipe(finalize(() => this.busyBookingId.set(null)))
       .subscribe({
         next: () => {
-          this.successMessage =
-            'Booking cancelled successfully.';
-
+          this.toast.success(`Booking #${booking.booking_id} was cancelled.`);
           this.loadBookings();
         },
-
-        error: (error: HttpErrorResponse) => {
-          this.errorMessage =
-            error.error?.message ||
-            'Unable to cancel booking.';
-        }
+        error: error => this.toast.error(apiErrorMessage(error, 'Unable to cancel booking.'))
       });
   }
 
+  async removeBooking(booking: Booking): Promise<void> {
+    const confirmed = await this.confirm.ask({
+      title: 'Remove from your history?',
+      message: `Cancelled booking #${booking.booking_id} will be deleted permanently.`,
+      confirmText: 'Remove',
+      danger: true
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.busyBookingId.set(booking.booking_id);
+
+    this.bookingService.deleteBooking(booking.booking_id)
+      .pipe(finalize(() => this.busyBookingId.set(null)))
+      .subscribe({
+        next: () => {
+          this.toast.success('Booking removed.');
+          this.bookings.update(list => list.filter(b => b.booking_id !== booking.booking_id));
+        },
+        error: error => this.toast.error(apiErrorMessage(error, 'Unable to remove booking.'))
+      });
+  }
 }

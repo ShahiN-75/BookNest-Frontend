@@ -3,6 +3,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog';
+import { ToastService } from '../../core/services/toast';
 
 import {
   ReviewDataService,
@@ -18,6 +20,8 @@ import {
 export class AdminReviews implements OnInit {
 
   private reviewService = inject(ReviewDataService);
+  private confirm = inject(ConfirmDialogService);
+  private toast = inject(ToastService);
 
   reviews: RoomReview[] = [];
 
@@ -168,15 +172,18 @@ export class AdminReviews implements OnInit {
   }
 
   // Delete a customer review as administrator
-  deleteReview(review: RoomReview): void {
+  async deleteReview(review: RoomReview): Promise<void> {
 
     if (this.deletingReviewId !== null) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Permanently delete review #${review.review_id}?`
-    );
+    const confirmed = await this.confirm.ask({
+      title: `Delete review #${review.review_id}?`,
+      message: 'The review will be removed permanently. Consider hiding it instead if you may want to restore it.',
+      confirmText: 'Delete permanently',
+      danger: true
+    });
 
     if (!confirmed) {
       return;
@@ -195,8 +202,7 @@ export class AdminReviews implements OnInit {
         );
 
         this.deletingReviewId = null;
-        this.successMessage =
-          `Review #${review.review_id} was deleted successfully.`;
+        this.toast.success(`Review #${review.review_id} was deleted.`);
       },
 
       error: (error) => {
@@ -209,4 +215,30 @@ export class AdminReviews implements OnInit {
     });
   }
 
+  // Hide a review from the public room page, or publish it again
+  toggleVisibility(review: RoomReview): void {
+
+    if (this.deletingReviewId !== null) {
+      return;
+    }
+
+    const newStatus = review.review_management.status === 'hidden' ? 'published' : 'hidden';
+    this.deletingReviewId = review.review_id;
+
+    this.reviewService.setReviewStatus(review.review_id, newStatus).subscribe({
+      next: () => {
+        this.reviews = this.reviews.map(item =>
+          item.review_id === review.review_id
+            ? { ...item, review_management: { ...item.review_management, status: newStatus } }
+            : item
+        );
+        this.deletingReviewId = null;
+        this.toast.success(`Review #${review.review_id} is now ${newStatus}.`);
+      },
+      error: (error) => {
+        this.deletingReviewId = null;
+        this.toast.error(error.error?.message || 'Unable to update the review.');
+      }
+    });
+  }
 }

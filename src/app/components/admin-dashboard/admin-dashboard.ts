@@ -38,7 +38,7 @@ export class AdminDashboard implements OnInit {
 
     forkJoin({
       statistics: this.adminService.getStatistics(),
-      bookings: this.adminService.getAllBookings()
+      bookings: this.adminService.getRecentBookings(8)
     }).subscribe({
       next: (result) => {
         this.statistics = result.statistics;

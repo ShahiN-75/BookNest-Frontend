@@ -1,10 +1,9 @@
-
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 
-import { AuthService } from './auth';
-import { Booking } from './booking-data';
+import { environment } from '../../environments/environment';
+import { Booking, BookingDataService } from './booking-data';
 
 export interface BookingStatistics {
   total_bookings: number;
@@ -20,27 +19,18 @@ export interface BookingStatistics {
 export class AdminDataService {
 
   private http = inject(HttpClient);
-  private auth = inject(AuthService);
+  private bookingService = inject(BookingDataService);
 
-  private apiUrl = 'http://127.0.0.1:5000/api/v1.0';
-
-  private getHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      'x-access-token': this.auth.getToken() || ''
-    });
-  }
+  private apiUrl = environment.apiUrl;
 
   getStatistics(): Observable<BookingStatistics> {
-    return this.http.get<BookingStatistics>(
-      `${this.apiUrl}/bookings/statistics`,
-      { headers: this.getHeaders() }
-    );
+    return this.http.get<BookingStatistics>(`${this.apiUrl}/bookings/statistics`);
   }
 
-  getAllBookings(): Observable<Booking[]> {
-    return this.http.get<Booking[]>(
-      `${this.apiUrl}/bookings`,
-      { headers: this.getHeaders() }
-    );
+  // Most recent stays, sorted and limited by the API
+  getRecentBookings(limit = 8): Observable<Booking[]> {
+    return this.bookingService
+      .getBookings({ sort: 'check_in_desc', perPage: limit })
+      .pipe(map(page => page.items));
   }
 }

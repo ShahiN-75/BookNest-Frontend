@@ -7,8 +7,12 @@ import { finalize } from 'rxjs';
 
 import { Room } from '../../services/room-data';
 import {
-  AdminRoomDataService
+  AdminRoomDataService,
+  RoomStatus
 } from '../../services/admin-room-data';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog';
+import { ToastService } from '../../core/services/toast';
+import { RoomDataService } from '../../services/room-data';
 
 @Component({
   selector: 'app-admin-rooms',
@@ -19,6 +23,9 @@ import {
 export class AdminRooms implements OnInit {
 
   private roomService = inject(AdminRoomDataService);
+  private roomData = inject(RoomDataService);
+  private confirm = inject(ConfirmDialogService);
+  private toast = inject(ToastService);
 
   rooms: Room[] = [];
   isLoading = true;
@@ -29,15 +36,7 @@ export class AdminRooms implements OnInit {
   successMessage = '';
   searchTerm = '';
 
-  roomTypes = [
-    'Standard Double',
-    'Standard Twin',
-    'Superior Double',
-    'Deluxe Double',
-    'Family Room',
-    'Executive Room',
-    'Suite'
-  ];
+  roomTypes: string[] = [];
 
   // New room form
   newRoomType = 'Standard Double';
@@ -53,6 +52,14 @@ export class AdminRooms implements OnInit {
 
   ngOnInit(): void {
     this.loadRooms();
+
+    // Room categories come from the API rather than a hard-coded list
+    this.roomData.getRoomTypes().subscribe({
+      next: data => {
+        this.roomTypes = data.room_types.map(type => type.room_type);
+        this.newRoomType = this.roomTypes[0] ?? this.newRoomType;
+      }
+    });
   }
 
   loadRooms(): void {
@@ -218,16 +225,18 @@ export class AdminRooms implements OnInit {
   }
 
   // Delete an existing room
-  deleteRoom(room: Room): void {
+  async deleteRoom(room: Room): Promise<void> {
 
     if (this.busyRoomId !== null) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Delete Room ${room.room_number}? ` +
-      'Rooms with booking history cannot be deleted.'
-    );
+    const confirmed = await this.confirm.ask({
+      title: `Delete room ${room.room_number}?`,
+      message: 'Rooms with booking history cannot be deleted. Close the room for maintenance instead if it has past stays.',
+      confirmText: 'Delete room',
+      danger: true
+    });
 
     if (!confirmed) {
       return;
@@ -248,6 +257,33 @@ export class AdminRooms implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.errorMessage =
             error.error?.message || 'Unable to delete room.';
+        }
+      });
+  }
+
+  // Open a room for booking or close it for maintenance
+  setStatus(room: Room, status: RoomStatus): void {
+
+    if (this.busyRoomId !== null) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.busyRoomId = room.room_id;
+
+    this.roomService.updateRoomStatus(room.room_id, status)
+      .pipe(finalize(() => this.busyRoomId = null))
+      .subscribe({
+        next: () => {
+          this.toast.success(
+            status === 'available'
+              ? `Room ${room.room_number} is open for bookings.`
+              : `Room ${room.room_number} is closed for maintenance.`
+          );
+          this.loadRooms();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage = error.error?.message || 'Unable to change the room status.';
         }
       });
   }

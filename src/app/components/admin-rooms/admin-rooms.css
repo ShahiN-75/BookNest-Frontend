@@ -186,3 +186,12 @@ button:disabled {
     padding: 18px;
   }
 }
+
+.status-select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}

@@ -1,67 +1,258 @@
+<main class="account-page">
+  <div class="account-shell">
+    @if (isLoading()) {
+      <section class="account-state" role="status" aria-live="polite">
+        <div class="state-orb" aria-hidden="true"></div>
+        <h1>Opening your account…</h1>
+        <p>Getting your BookNest details ready.</p>
+      </section>
+    } @else if (errorMessage()) {
+      <section class="account-state">
+        <h1>My account</h1>
+        <p class="bn-alert error" role="alert">{{ errorMessage() }}</p>
+        <a class="account-btn primary" routerLink="/">Return home <span aria-hidden="true">→</span></a>
+      </section>
+    } @else if (profile(); as user) {
 
-<main class="auth-page">
+      <section class="account-hero" aria-labelledby="account-heading">
+        <div class="hero-text">
+          <span class="hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> YOUR BOOKNEST SPACE</span>
+          <h1 id="account-heading">My account</h1>
+          <p>Everything for your next stay, thoughtfully organised in one place.</p>
+        </div>
+        <div class="hero-user">
+          <div class="hero-avatar" aria-hidden="true">{{ emailInitial(user.profile.contact.email) }}</div>
+          <div class="hero-user-copy">
+            <span class="hero-hello">WELCOME BACK</span>
+            <strong>{{ fullName(user) }}</strong>
+            <span class="hero-email">{{ user.profile.contact.email }}</span>
+          </div>
+        </div>
+      </section>
 
-  <section class="auth-panel">
-
-    <p class="auth-eyebrow">BOOKNEST</p>
-
-    <h1>My Account</h1>
-
-    @if (isLoading) {
-
-      <p>Loading your account...</p>
-
-    } @else if (errorMessage) {
-
-      <p class="auth-error" role="alert">
-        {{ errorMessage }}
-      </p>
-
-    } @else if (profile; as user) {
-
-      <p class="auth-subtitle">
-        Welcome,
-        {{ user.profile.personal_details.first_name }}!
-      </p>
-
-      <div class="profile-fields">
-
-        <p>
-          <strong>Full Name:</strong>
-          {{ user.profile.personal_details.first_name }}
-          {{ user.profile.personal_details.last_name }}
-        </p>
-
-        <p>
-          <strong>Email:</strong>
-          {{ user.profile.contact.email }}
-        </p>
-
-        <p>
-          <strong>User ID:</strong>
-          {{ user.user_id }}
-        </p>
-
-        <p>
-          <strong>Role:</strong>
-          {{ user.account.role }}
-        </p>
-
+      <div class="section-title">
+        <div>
+          <span class="section-eyebrow">YOUR PROFILE</span>
+          <h2>Account settings</h2>
+          <p>Update your personal information and keep your account secure.</p>
+        </div>
       </div>
 
+      <div class="account-main-grid">
+        <!-- Personal information -->
+        <section class="account-card" aria-labelledby="details-heading">
+          <div class="card-title-row">
+            <div class="card-title-group">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                </svg>
+              </span>
+              <div>
+                <h3 id="details-heading">Personal details</h3>
+                <p>Information attached to your BookNest profile</p>
+              </div>
+            </div>
+            @if (!isEditing()) {
+              <button class="account-btn outline small" type="button" (click)="startEditing()">Edit details</button>
+            }
+          </div>
+
+          @if (!isEditing()) {
+            <dl class="profile-details">
+              <div class="detail-row">
+                <dt>Full name</dt><dd>{{ fullName(user) }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Email address</dt><dd class="break-email">{{ user.profile.contact.email }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Phone number</dt><dd>{{ user.profile.contact.phone || 'Not provided' }}</dd>
+              </div>
+              <div class="detail-row last">
+                <dt>Account type</dt><dd><span class="role-chip">{{ user.account.role }}</span></dd>
+              </div>
+            </dl>
+            <div class="card-tip"><span aria-hidden="true">✦</span> Keep your details current for a smoother booking experience.</div>
+          } @else {
+            <form class="account-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+              @if (profileError()) {
+                <p class="bn-alert error" role="alert">{{ profileError() }}</p>
+              }
+              <div class="two-fields">
+                <div class="field">
+                  <label for="firstName">First name</label>
+                  <input id="firstName" formControlName="firstName" autocomplete="given-name"
+                         [attr.aria-invalid]="showError('profile', 'firstName')"
+                         [attr.aria-describedby]="showError('profile', 'firstName') ? 'firstName-error' : null" />
+                  @if (showError('profile', 'firstName')) {
+                    <p id="firstName-error" class="field-error">Enter your first name (up to 100 characters).</p>
+                  }
+                </div>
+                <div class="field">
+                  <label for="lastName">Last name</label>
+                  <input id="lastName" formControlName="lastName" autocomplete="family-name"
+                         [attr.aria-invalid]="showError('profile', 'lastName')"
+                         [attr.aria-describedby]="showError('profile', 'lastName') ? 'lastName-error' : null" />
+                  @if (showError('profile', 'lastName')) {
+                    <p id="lastName-error" class="field-error">Enter your last name (up to 100 characters).</p>
+                  }
+                </div>
+              </div>
+              <div class="field">
+                <label for="phone">Phone number <span class="optional">(optional)</span></label>
+                <input id="phone" type="tel" formControlName="phone" autocomplete="tel"
+                       placeholder="+44 7700 900123"
+                       [attr.aria-invalid]="showError('profile', 'phone')"
+                       aria-describedby="phone-hint phone-error" />
+                <p id="phone-hint" class="field-hint">You can leave this blank.</p>
+                @if (showError('profile', 'phone')) {
+                  <p id="phone-error" class="field-error">Please enter a valid phone number.</p>
+                }
+              </div>
+              <p class="field-hint">Your login email cannot be changed here.</p>
+              <div class="form-actions">
+                <button class="account-btn primary" type="submit" [disabled]="isSavingProfile()">
+                  {{ isSavingProfile() ? 'Saving…' : 'Save changes' }}
+                </button>
+                <button class="account-btn outline" type="button" (click)="cancelEditing()" [disabled]="isSavingProfile()">Cancel</button>
+              </div>
+            </form>
+          }
+        </section>
+
+        <!-- Password security -->
+        <section class="account-card" aria-labelledby="password-heading">
+          <div class="card-title-row">
+            <div class="card-title-group">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                </svg>
+              </span>
+              <div>
+                <h3 id="password-heading">Password &amp; security</h3>
+                <p>Keep your BookNest password protected</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="account-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            @if (passwordError()) {
+              <p class="bn-alert error" role="alert">{{ passwordError() }}</p>
+            }
+
+            <div class="field">
+              <label for="currentPassword">Current password</label>
+              <div class="password-wrap">
+                <input id="currentPassword" formControlName="currentPassword"
+                       [type]="showCurrentPassword() ? 'text' : 'password'"
+                       autocomplete="current-password"
+                       [attr.aria-invalid]="showError('password', 'currentPassword')" />
+                <button type="button" class="password-toggle"
+                        [attr.aria-label]="showCurrentPassword() ? 'Hide current password' : 'Show current password'"
+                        [attr.aria-pressed]="showCurrentPassword()"
+                        (click)="showCurrentPassword.set(!showCurrentPassword())">
+                  {{ showCurrentPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="newPassword">New password</label>
+              <div class="password-wrap">
+                <input id="newPassword" formControlName="newPassword"
+                       [type]="showNewPassword() ? 'text' : 'password'"
+                       autocomplete="new-password"
+                       [attr.aria-invalid]="showError('password', 'newPassword')"
+                       aria-describedby="newPassword-hint" />
+                <button type="button" class="password-toggle"
+                        [attr.aria-label]="showNewPassword() ? 'Hide new password' : 'Show new password'"
+                        [attr.aria-pressed]="showNewPassword()"
+                        (click)="showNewPassword.set(!showNewPassword())">
+                  {{ showNewPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              <p id="newPassword-hint" class="password-hint"
+                 [class.hint-success]="passwordForm.controls.newPassword.valid"
+                 [class.field-error]="showError('password', 'newPassword')">
+                <span aria-hidden="true">{{ passwordForm.controls.newPassword.valid ? '✓' : '○' }}</span>
+                At least 8 characters (maximum 72 characters)
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="confirmPassword">Confirm new password</label>
+              <div class="password-wrap">
+                <input id="confirmPassword" formControlName="confirmPassword"
+                       [type]="showConfirmPassword() ? 'text' : 'password'"
+                       autocomplete="new-password"
+                       [attr.aria-invalid]="passwordForm.hasError('mismatch') && passwordForm.controls.confirmPassword.touched"
+                       [attr.aria-describedby]="passwordForm.hasError('mismatch') ? 'confirm-error' : null" />
+                <button type="button" class="password-toggle"
+                        [attr.aria-label]="showConfirmPassword() ? 'Hide confirmation password' : 'Show confirmation password'"
+                        [attr.aria-pressed]="showConfirmPassword()"
+                        (click)="showConfirmPassword.set(!showConfirmPassword())">
+                  {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              @if (passwordForm.hasError('mismatch') && passwordForm.controls.confirmPassword.touched) {
+                <p id="confirm-error" class="field-error">Your passwords do not match.</p>
+              } @else if (passwordMatches()) {
+                <p class="password-hint hint-success"><span aria-hidden="true">✓</span> Passwords match</p>
+              }
+            </div>
+
+            <button class="account-btn primary full-width" type="submit"
+                    [disabled]="isChangingPassword() || passwordForm.invalid">
+              {{ isChangingPassword() ? 'Updating password…' : 'Update password' }}
+              <span aria-hidden="true">→</span>
+            </button>
+            <p class="security-note">Updating your BookNest password signs out other devices. If you sign in only with Google, manage your Google password through Google.</p>
+          </form>
+        </section>
+      </div>
+
+      <!-- Shortcuts -->
+      <div class="section-title stay-heading">
+        <div>
+          <span class="section-eyebrow">MADE FOR YOUR STAY</span>
+          <h2>Explore your BookNest</h2>
+          <p>Everything you need, only a click away.</p>
+        </div>
+      </div>
+
+      <section class="account-shortcuts" aria-label="Account shortcuts">
+        <a routerLink="/my-bookings" class="shortcut-card">
+          <span class="shortcut-icon" aria-hidden="true">▦</span>
+          <span class="shortcut-copy"><strong>My bookings</strong><small>View and manage reservations</small></span>
+          <span class="shortcut-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a routerLink="/my-reviews" class="shortcut-card">
+          <span class="shortcut-icon" aria-hidden="true">★</span>
+          <span class="shortcut-copy"><strong>My reviews</strong><small>See your experiences</small></span>
+          <span class="shortcut-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a routerLink="/rooms" class="shortcut-card">
+          <span class="shortcut-icon" aria-hidden="true">⌂</span>
+          <span class="shortcut-copy"><strong>Find a room</strong><small>Discover your next stay</small></span>
+          <span class="shortcut-arrow" aria-hidden="true">↗</span>
+        </a>
+        @if (user.account.role === 'admin') {
+          <a routerLink="/admin" class="shortcut-card">
+            <span class="shortcut-icon" aria-hidden="true">⚙</span>
+            <span class="shortcut-copy"><strong>Admin dashboard</strong><small>Manage BookNest</small></span>
+            <span class="shortcut-arrow" aria-hidden="true">↗</span>
+          </a>
+        }
+      </section>
+
+      <footer class="account-footer">
+        <span>Ready to head out? Your next stay is only a click away.</span>
+        <button type="button" class="logout-link" (click)="logout()" [disabled]="isLoggingOut()">
+          {{ isLoggingOut() ? 'Logging out…' : 'Log out of BookNest' }} <span aria-hidden="true">→</span>
+        </button>
+      </footer>
     }
-
-    <button
-      type="button"
-      (click)="logout()"
-      [disabled]="isLoggingOut">
-      {{ isLoggingOut ? 'Logging Out...' : 'Logout' }}
-    </button>
-
-    <p class="auth-footer">
-      <a routerLink="/rooms">Back to Rooms</a>
-    </p>
-
-  </section>
-
+  </div>
 </main>

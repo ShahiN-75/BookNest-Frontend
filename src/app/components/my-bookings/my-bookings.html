@@ -1,161 +1,137 @@
-
 <main class="my-bookings-page">
 
   <section class="my-bookings-container">
 
     <div class="bookings-header">
-
       <h1>My Bookings</h1>
-
-      <p>
-        View and manage your BookNest reservations.
-      </p>
-
-      <a routerLink="/rooms" class="browse-link">
-        Explore More Rooms
-      </a>
-
+      <p>View, change or cancel your BookNest reservations.</p>
+      <a routerLink="/rooms" class="browse-link">Book another room</a>
     </div>
 
-    @if (successMessage) {
-      <p class="success-message" role="status">
-        {{ successMessage }}
-      </p>
-    }
+    <div class="tabs" role="tablist" aria-label="Booking categories">
+      @for (tab of tabs; track tab.value; let i = $index) {
+        <button type="button" role="tab" class="tab"
+                [id]="'tab-' + tab.value"
+                [attr.aria-selected]="activeTab() === tab.value"
+                [attr.tabindex]="activeTab() === tab.value ? 0 : -1"
+                aria-controls="bookings-panel"
+                (click)="selectTab(tab.value)"
+                (keydown)="onTabKeydown($event, i)">
+          {{ tab.label }}
+        </button>
+      }
+    </div>
 
-    @if (errorMessage) {
-      <p class="error-message" role="alert">
-        {{ errorMessage }}
-      </p>
-    }
+    <div id="bookings-panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + activeTab()">
 
-    @if (isLoading) {
+      @if (errorMessage()) {
+        <div class="bn-alert error" role="alert">
+          {{ errorMessage() }}
+          <button type="button" class="bn-button small" (click)="loadBookings()">Try again</button>
+        </div>
+      }
 
-      <p>Loading your bookings...</p>
+      @if (isLoading()) {
+        <p role="status">Loading your bookings…</p>
 
-    } @else if (bookings.length === 0) {
+      } @else if (bookings().length === 0 && !errorMessage()) {
+        <div class="empty-bookings">
+          @switch (activeTab()) {
+            @case ('upcoming') {
+              <h2>No upcoming stays</h2>
+              <p>When you book a room it will appear here.</p>
+              <a routerLink="/rooms">Find a room</a>
+            }
+            @case ('past') {
+              <h2>No past stays yet</h2>
+              <p>Completed stays appear here, ready for you to review.</p>
+            }
+            @default {
+              <h2>No cancelled bookings</h2>
+            }
+          }
+        </div>
 
-      <div class="empty-bookings">
-
-        <h2>No Bookings Yet</h2>
-
-        <p>
-          You haven't made any reservations yet.
+      } @else {
+        <p class="booking-count" aria-live="polite">
+          {{ bookings().length }} {{ bookings().length === 1 ? 'booking' : 'bookings' }}
         </p>
 
-        <a routerLink="/rooms">
-          Browse Available Rooms
-        </a>
+        <div class="bookings-grid">
+          @for (booking of bookings(); track booking.booking_id) {
+            <article class="booking-item" [attr.aria-labelledby]="'booking-' + booking.booking_id">
 
-      </div>
+              <div class="booking-top">
+                <h2 [id]="'booking-' + booking.booking_id">
+                  {{ booking.room_type || 'Hotel Room' }} · Room {{ booking.room_number }}
+                </h2>
+                <span class="bn-badge" [class]="'bn-badge ' + booking.reservation.status">
+                  {{ booking.reservation.status | statusLabel }}
+                </span>
+              </div>
 
-    } @else {
+              <dl class="booking-facts">
+                <div><dt>Reference</dt><dd>#{{ booking.booking_id }}</dd></div>
+                <div><dt>Check-in</dt><dd>{{ booking.reservation.stay.check_in }}</dd></div>
+                <div><dt>Check-out</dt><dd>{{ booking.reservation.stay.check_out }}</dd></div>
+                <div><dt>Nights</dt><dd>{{ booking.reservation.stay.total_nights }}</dd></div>
+                <div>
+                  <dt>Guests</dt>
+                  <dd>
+                    {{ partyCount(booking, 'adult') }} adult{{ partyCount(booking, 'adult') === 1 ? '' : 's' }}
+                    @if (partyCount(booking, 'child')) {
+                      , {{ partyCount(booking, 'child') }} child{{ partyCount(booking, 'child') === 1 ? '' : 'ren' }}
+                    }
+                  </dd>
+                </div>
+                <div><dt>Meal plan</dt><dd>{{ mealLabel(booking.booking_preferences?.meal?.code) }}</dd></div>
+              </dl>
 
-      <p class="booking-count">
-        Total Reservations: {{ bookings.length }}
-      </p>
+              <p class="booking-total">
+                <strong>Total:</strong>
+                £{{ booking.payment_summary.pricing.total_price.toFixed(2) }}
+              </p>
 
-      <div class="bookings-grid">
+              <div class="booking-actions">
+                @if (booking.reservation.status === 'confirmed') {
+                  <a [routerLink]="['/edit-booking', booking.booking_id]" class="bn-button small secondary"
+                     [attr.aria-label]="'Change booking ' + booking.booking_id">
+                    Change dates or guests
+                  </a>
+                  <button type="button" class="bn-button small danger"
+                          (click)="cancelBooking(booking)"
+                          [disabled]="busyBookingId() !== null"
+                          [attr.aria-label]="'Cancel booking ' + booking.booking_id">
+                    {{ busyBookingId() === booking.booking_id ? 'Cancelling…' : 'Cancel' }}
+                  </button>
+                }
 
-        @for (booking of bookings; track booking.booking_id) {
+                @if (booking.reservation.status === 'completed' && booking.room_id) {
+                  @if (booking.review_id) {
+                    <a routerLink="/my-reviews" class="reviewed-link">
+                      <span aria-hidden="true">✓</span> You reviewed this stay
+                    </a>
+                  } @else {
+                    <a [routerLink]="['/write-review', booking.room_id, booking.booking_id]"
+                       class="bn-button small">
+                      <span aria-hidden="true">★</span> Write a review
+                    </a>
+                  }
+                }
 
-          <article class="booking-item">
-
-            <div class="booking-top">
-
-              <h2>
-                {{ booking.room_type || 'Hotel Room' }}
-              </h2>
-
-              <span
-                class="booking-status"
-                [class.cancelled]="booking.reservation.status === 'cancelled'">
-                {{ booking.reservation.status }}
-              </span>
-
-            </div>
-
-            <p>
-              <strong>Booking Reference:</strong>
-              {{ booking.booking_id }}
-            </p>
-
-            <p>
-              <strong>Room Number:</strong>
-              {{ booking.room_number }}
-            </p>
-
-            <p>
-              <strong>Check-in:</strong>
-              {{ booking.reservation.stay.check_in }}
-            </p>
-
-            <p>
-              <strong>Check-out:</strong>
-              {{ booking.reservation.stay.check_out }}
-            </p>
-
-            <p>
-              <strong>Total Nights:</strong>
-              {{ booking.reservation.stay.total_nights }}
-            </p>
-
-            <p class="booking-total">
-              <strong>Total Price:</strong>
-              £{{ booking.payment_summary.pricing.total_price.toFixed(2) }}
-            </p>
-
-            <!-- Confirmed bookings can be edited or cancelled -->
-            @if (booking.reservation.status === 'confirmed') {
-
-              <a
-                [routerLink]="['/edit-booking', booking.booking_id]"
-                class="edit-booking-link">
-                Edit Booking
-              </a>
-
-              <button
-                type="button"
-                class="cancel-button"
-                (click)="cancelBooking(booking.booking_id)"
-                [disabled]="cancellingBookingId !== null">
-
-                {{
-                  cancellingBookingId === booking.booking_id
-                    ? 'Cancelling...'
-                    : 'Cancel Booking'
-                }}
-
-              </button>
-
-            }
-
-            <!-- Completed stays can be reviewed -->
-            @if (
-              booking.reservation.status === 'completed' &&
-              booking.room_id
-            ) {
-
-              <a
-                [routerLink]="[
-                  '/write-review',
-                  booking.room_id,
-                  booking.booking_id
-                ]"
-                class="edit-booking-link">
-                ★ Write Review
-              </a>
-
-            }
-
-          </article>
-
-        }
-
-      </div>
-
-    }
-
+                @if (booking.reservation.status === 'cancelled') {
+                  <button type="button" class="bn-button small secondary"
+                          (click)="removeBooking(booking)"
+                          [disabled]="busyBookingId() !== null"
+                          [attr.aria-label]="'Remove cancelled booking ' + booking.booking_id">
+                    Remove from history
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
   </section>
-
 </main>

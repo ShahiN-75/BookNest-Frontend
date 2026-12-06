@@ -1,0 +1,59 @@
+<main class="bn-page">
+
+  <h1>My reviews</h1>
+  <p class="intro">Reviews you have written about your stays. To edit a review, open it on the room page.</p>
+
+  @if (isLoading()) {
+    <p role="status">Loading your reviews…</p>
+
+  } @else if (errorMessage()) {
+    <div class="bn-alert error" role="alert">
+      {{ errorMessage() }}
+      <button type="button" class="bn-button small" (click)="loadReviews()">Try again</button>
+    </div>
+
+  } @else if (reviews().length === 0) {
+    <div class="bn-card empty">
+      <h2>You haven't written any reviews yet</h2>
+      <p>After a stay is completed you can review it from <a routerLink="/my-bookings">My bookings</a>.</p>
+    </div>
+
+  } @else {
+    <ul class="review-list">
+      @for (review of reviews(); track review.review_id) {
+        <li class="bn-card">
+          <article [attr.aria-labelledby]="'review-' + review.review_id">
+            <div class="review-top">
+              <h2 [id]="'review-' + review.review_id">{{ review.review_details.feedback.title }}</h2>
+              <span class="bn-badge" [class]="'bn-badge ' + review.review_management.status">
+                {{ review.review_management.status | statusLabel }}
+              </span>
+            </div>
+
+            <p class="meta">
+              <app-star-rating [value]="review.review_details.rating.overall" [showValue]="false" />
+              {{ review.room_type }} · Room {{ review.room_number }} ·
+              {{ review.review_management.created_at | date: 'mediumDate' }}
+            </p>
+
+            <p class="comment">{{ review.review_details.feedback.comment }}</p>
+
+            @if (review.review_management.status === 'hidden') {
+              <p class="bn-hint">This review has been hidden by our moderators.</p>
+            }
+
+            <div class="actions">
+              <a [routerLink]="['/rooms', review.room_id]" class="bn-button small secondary">View or edit on room page</a>
+              <button type="button" class="bn-button small danger"
+                      [disabled]="deletingId() === review.review_id"
+                      (click)="deleteReview(review)"
+                      [attr.aria-label]="'Delete review ' + review.review_details.feedback.title">
+                {{ deletingId() === review.review_id ? 'Deleting…' : 'Delete' }}
+              </button>
+            </div>
+          </article>
+        </li>
+      }
+    </ul>
+  }
+</main>

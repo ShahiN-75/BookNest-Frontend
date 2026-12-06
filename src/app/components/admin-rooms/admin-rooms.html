@@ -162,13 +162,13 @@
 
             <thead>
               <tr>
-                <th>Room ID</th>
-                <th>Room</th>
-                <th>Type</th>
-                <th>Guests</th>
-                <th>Status</th>
-                <th>Nightly Price</th>
-                <th>Actions</th>
+                <th scope="col">Room ID</th>
+                <th scope="col">Room</th>
+                <th scope="col">Type</th>
+                <th scope="col">Guests</th>
+                <th scope="col">Status</th>
+                <th scope="col">Nightly Price</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
 
@@ -189,7 +189,15 @@
                   </td>
 
                   <td>
-                    {{ room.room_management.availability.current_status }}
+                    <label class="sr-only" [for]="'status-' + room.room_id">Status of room {{ room.room_number }}</label>
+                    <select [id]="'status-' + room.room_id" class="status-select"
+                            [value]="room.room_management.availability.current_status"
+                            [disabled]="busyRoomId !== null"
+                            (change)="setStatus(room, $any($event.target).value)">
+                      <option value="available">Available</option>
+                      <option value="maintenance">Maintenance</option>
+                      <option value="out_of_service">Out of service</option>
+                    </select>
                   </td>
 
                   <td>

@@ -141,3 +141,106 @@
     flex-wrap: wrap;
   }
 }
+
+/* Additions for the extended booking flow */
+fieldset {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  padding: 16px 0 0;
+  margin: 16px 0 0;
+}
+
+legend {
+  font-weight: 700;
+  color: #17324d;
+  padding: 0;
+}
+
+.room-summary {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.room-summary img {
+  width: 120px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.room-summary h2 {
+  margin: 0 0 4px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: #17324d;
+}
+
+.available-yes {
+  color: #166534;
+  font-weight: 600;
+  margin: 0;
+}
+
+.confirm-button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.confirmation {
+  margin: 20px 0;
+}
+
+.confirmation div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.confirmation dt {
+  color: #475569;
+}
+
+.confirmation dd {
+  margin: 0;
+  font-weight: 600;
+  color: #17324d;
+  text-align: right;
+}
+
+.confirmation .total dd {
+  font-size: 1.2rem;
+}
+
+.success-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.room-summary .room-price {
+  font-size: 16px;
+  margin: 0;
+}
+
+fieldset .date-grid {
+  margin-top: 10px;
+}
+
+.date-grid select {
+  width: 100%;
+}

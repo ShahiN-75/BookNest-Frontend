@@ -3,12 +3,11 @@ import { Injectable, inject } from '@angular/core';
 
 import {
   HttpClient,
-  HttpHeaders,
   HttpParams
 } from '@angular/common/http';
 
 import { Observable } from 'rxjs';
-import { AuthService } from './auth';
+import { environment } from '../../environments/environment';
 
 export interface BookingStatistics {
   total_bookings: number;
@@ -64,16 +63,9 @@ export interface RoomUtilisation {
 export class AnalyticsDataService {
 
   private http = inject(HttpClient);
-  private auth = inject(AuthService);
 
-  private readonly apiUrl =
-    'http://127.0.0.1:5000/api/v1.0';
+  private readonly apiUrl = environment.apiUrl;
 
-  private getHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      'x-access-token': this.auth.getToken() || ''
-    });
-  }
 
   private monthParams(month: string): HttpParams {
     return new HttpParams().set('month', month);
@@ -82,10 +74,7 @@ export class AnalyticsDataService {
   // All-time booking statistics
   getStatistics(): Observable<BookingStatistics> {
     return this.http.get<BookingStatistics>(
-      `${this.apiUrl}/bookings/statistics`,
-      {
-        headers: this.getHeaders()
-      }
+      `${this.apiUrl}/bookings/statistics`
     );
   }
 
@@ -93,20 +82,14 @@ export class AnalyticsDataService {
   getOccupancy(month: string): Observable<MonthlyOccupancy> {
     return this.http.get<MonthlyOccupancy>(
       `${this.apiUrl}/bookings/occupancy`,
-      {
-        headers: this.getHeaders(),
-        params: this.monthParams(month)
-      }
+      { params: this.monthParams(month) }
     );
   }
 
   // Overall average booking duration
   getAverageStay(): Observable<AverageStay> {
     return this.http.get<AverageStay>(
-      `${this.apiUrl}/bookings/average-stay`,
-      {
-        headers: this.getHeaders()
-      }
+      `${this.apiUrl}/bookings/average-stay`
     );
   }
 
@@ -114,10 +97,7 @@ export class AnalyticsDataService {
   getMonthlyRevenue(month: string): Observable<MonthlyRevenue> {
     return this.http.get<MonthlyRevenue>(
       `${this.apiUrl}/bookings/monthly-revenue`,
-      {
-        headers: this.getHeaders(),
-        params: this.monthParams(month)
-      }
+      { params: this.monthParams(month) }
     );
   }
 
@@ -125,10 +105,7 @@ export class AnalyticsDataService {
   getRoomUtilisation(month: string): Observable<RoomUtilisation> {
     return this.http.get<RoomUtilisation>(
       `${this.apiUrl}/rooms/utilisation`,
-      {
-        headers: this.getHeaders(),
-        params: this.monthParams(month)
-      }
+      { params: this.monthParams(month) }
     );
   }
 }

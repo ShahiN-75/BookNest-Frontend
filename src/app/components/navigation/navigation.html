@@ -1,45 +1,106 @@
+<header class="bn-header">
+  <nav class="bn-navbar" aria-label="Main navigation">
 
-<nav class="navbar">
+    <!-- Your FINAL BookNest SVG: original artwork and colours unchanged. -->
+    <a
+      routerLink="/"
+      class="booknest-brand"
+      aria-label="BookNest - Go to homepage"
+      (click)="closeMenu()"
+    >
+      <span class="booknest-logo-container">
+        <img
+          src="/images/BookNest-logo-on-navy.svg"
+          alt="BookNest - Find Your Stay"
+          class="booknest-logo"
+        />
+      </span>
+    </a>
 
-  <div class="navbar-brand">
-    <a routerLink="/">BookNest</a>
-  </div>
+    <button
+      type="button"
+      class="bn-menu-toggle"
+      aria-controls="booknest-navigation-links"
+      [attr.aria-label]="menuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+      [attr.aria-expanded]="menuOpen()"
+      [class.bn-toggle-active]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
-  <div class="navbar-links">
+    <div
+      id="booknest-navigation-links"
+      class="bn-nav-links"
+      [class.bn-menu-open]="menuOpen()"
+    >
+      <div class="bn-primary-links">
+        <a
+          routerLink="/"
+          routerLinkActive="bn-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >Home</a>
+        <a routerLink="/rooms" routerLinkActive="bn-active"
+           ariaCurrentWhenActive="page" (click)="closeMenu()">Rooms</a>
 
-    <a routerLink="/">Home</a>
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/my-bookings" routerLinkActive="bn-active"
+             ariaCurrentWhenActive="page" (click)="closeMenu()">My Bookings</a>
+          <a routerLink="/my-reviews" routerLinkActive="bn-active"
+             ariaCurrentWhenActive="page" (click)="closeMenu()">My Reviews</a>
+        }
+      </div>
 
-    <a routerLink="/rooms">Rooms</a>
+      <div class="bn-nav-actions">
+        @if (auth.isLoggedIn()) {
 
-    @if (auth.currentUser()) {
+          @if (auth.isAdmin()) {
+            <details class="bn-admin-dropdown" #adminMenu (keydown.escape)="adminMenu.open = false">
+              <summary>
+                Admin
+                <span class="bn-chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="bn-dropdown-menu">
+                <a routerLink="/admin" (click)="adminMenu.open = false; closeMenu()">Dashboard</a>
+                <a routerLink="/admin/rooms" (click)="adminMenu.open = false; closeMenu()">Manage Rooms</a>
+                <a routerLink="/admin/bookings" (click)="adminMenu.open = false; closeMenu()">Manage Bookings</a>
+                <a routerLink="/admin/reviews" (click)="adminMenu.open = false; closeMenu()">Manage Reviews</a>
+                <a routerLink="/admin/analytics" (click)="adminMenu.open = false; closeMenu()">Analytics</a>
+              </div>
+            </details>
+          }
 
-      <!-- Navigation for logged-in users -->
-      <a routerLink="/account">My Account</a>
-      <a routerLink="/my-bookings">My Bookings</a>
+          <span class="bn-actions-divider" aria-hidden="true"></span>
 
-    @if (auth.currentUser()?.role === 'admin') {
-      <a routerLink="/admin">Admin Dashboard</a>
-}
+          <!-- Email-initial avatar: click to open My Account. -->
+          <a
+            routerLink="/account"
+            routerLinkActive="bn-active"
+            class="bn-account-link"
+            [attr.aria-label]="'My Account - ' + accountName()"
+            [title]="accountName()"
+            (click)="closeMenu()"
+          >
+            <span class="bn-avatar" aria-hidden="true">{{ emailInitial() }}</span>
+            <span class="bn-account-label">My Account</span>
+          </a>
 
+          <button type="button" class="bn-logout-btn"
+                  [disabled]="isLoggingOut()" (click)="logout()">
+            {{ isLoggingOut() ? 'Logging out…' : 'Log out' }}
+          </button>
 
-
-      <button
-        type="button"
-        class="nav-logout"
-        (click)="logout()"
-        [disabled]="isLoggingOut">
-        {{ isLoggingOut ? 'Logging Out...' : 'Logout' }}
-      </button>
-
-    } @else {
-
-      <!-- Navigation for visitors -->
-      <a routerLink="/login">Login</a>
-
-      <a routerLink="/register">Register</a>
-
-    }
-
-  </div>
-
-</nav>
+        } @else {
+          <a routerLink="/login" routerLinkActive="bn-active"
+             class="bn-login-link" (click)="closeMenu()">Login</a>
+          <a routerLink="/register" routerLinkActive="bn-active"
+             class="bn-register-btn" (click)="closeMenu()">Register</a>
+        }
+      </div>
+    </div>
+  </nav>
+</header>

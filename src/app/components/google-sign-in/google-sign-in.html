@@ -1,0 +1,14 @@
+<div class="google-area">
+  @if (configured) {
+    <div #googleButton class="google-button-host" aria-label="Continue with Google"></div>
+    @if (isLoading) {
+      <p class="google-help" role="status">Signing you in with Google…</p>
+    }
+  } @else {
+    <button class="google-placeholder" type="button" disabled title="Google OAuth client ID is not configured yet">
+      <span class="google-g" aria-hidden="true">G</span>
+      Continue with Google
+    </button>
+    <p class="google-help">Google sign-in is not configured yet.</p>
+  }
+</div>

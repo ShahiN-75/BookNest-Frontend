@@ -1,4 +1,10 @@
+<a class="bn-skip-link" href="#main-content" (click)="skipToContent($event)">Skip to main content</a>
 
 <app-navigation></app-navigation>
 
-<router-outlet></router-outlet>
+<div id="main-content" tabindex="-1" class="bn-main">
+  <router-outlet></router-outlet>
+</div>
+
+<app-toast-container></app-toast-container>
+<app-confirm-dialog></app-confirm-dialog>

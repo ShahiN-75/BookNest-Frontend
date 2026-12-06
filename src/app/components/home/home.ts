@@ -1,181 +1,98 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 
-import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-
-import { Room, RoomDataService } from '../../services/room-data';
+import { Room, RoomDataService, RoomTypeSummary } from '../../services/room-data';
+import { StarRating } from '../../shared/components/star-rating/star-rating';
+import { RoomImagePipe } from '../../shared/pipes/room-image-pipe';
+import { addDays, dateRangeValidator, todayIso } from '../../shared/validators/date-range';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, StarRating, RoomImagePipe],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
 export class Home implements OnInit {
 
   private roomService = inject(RoomDataService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
 
-  rooms: Room[] = [];
-  featuredRooms: Room[] = [];
-  displayedRooms: Room[] = [];
+  readonly today = todayIso();
 
-  selectedRoomType = '';
-  selectedGuests = 2;
+  readonly featuredRooms = signal<Room[]>([]);
+  readonly roomTypes = signal<RoomTypeSummary[]>([]);
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
 
-  isLoading = true;
-  errorMessage = '';
-  hasSearched = false;
-  matchingCount = 0;
-
-  readonly roomTypes = [
-    'Standard Double',
-    'Standard Twin',
-    'Superior Double',
-    'Deluxe Double',
-    'Family Room',
-    'Executive Room',
-    'Suite'
-  ];
+  // Default stay: tomorrow for two nights
+  readonly searchForm = this.fb.nonNullable.group({
+    checkIn: [addDays(this.today, 1)],
+    checkOut: [addDays(this.today, 3)],
+    roomType: [''],
+    guests: [2]
+  }, { validators: dateRangeValidator() });
 
   ngOnInit(): void {
 
-    this.roomService.getRooms().subscribe({
-      next: (data) => {
-
-        this.rooms = data;
-
-        const availableRooms = data.filter(
-          room => this.isAvailable(room)
-        );
-
-        // Select different categories for the homepage
-        const featuredTypes = [
-          'Standard Double',
-          'Family Room',
-          'Suite'
-        ];
-
-        const selected: Room[] = [];
-
-        for (const type of featuredTypes) {
-          const room = availableRooms.find(
-            item => item.room_type === type
-          );
-
-          if (room && !selected.includes(room)) {
-            selected.push(room);
-          }
+    // Highest-rated rooms are featured on the homepage
+    this.roomService.searchRooms({ sort: 'rating_desc', perPage: 3 })
+      .subscribe({
+        next: page => {
+          this.featuredRooms.set(page.items);
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.errorMessage.set('Room information is temporarily unavailable.');
+          this.isLoading.set(false);
         }
+      });
 
-        // Fill any remaining spaces with other available rooms
-        for (const room of availableRooms) {
-          if (selected.length >= 3) {
-            break;
-          }
+    this.roomService.getRoomTypes().subscribe({
+      next: data => this.roomTypes.set(data.room_types),
+      error: () => this.roomTypes.set([])
+    });
+  }
 
-          if (!selected.includes(room)) {
-            selected.push(room);
-          }
-        }
+  get minCheckOut(): string {
+    const checkIn = this.searchForm.controls.checkIn.value;
+    return checkIn ? addDays(checkIn, 1) : addDays(this.today, 1);
+  }
 
-        this.featuredRooms = selected.slice(0, 3);
-        this.displayedRooms = [...this.featuredRooms];
+  onCheckInChange(): void {
+    const { checkIn, checkOut } = this.searchForm.getRawValue();
 
-        this.isLoading = false;
-      },
+    if (checkIn && (!checkOut || checkOut <= checkIn)) {
+      this.searchForm.controls.checkOut.setValue(addDays(checkIn, 1));
+    }
+  }
 
-      error: (error) => {
-        this.errorMessage =
-          'Room information is temporarily unavailable.';
+  get dateError(): string {
+    const errors = this.searchForm.errors;
 
-        this.isLoading = false;
+    if (errors?.['pastCheckIn']) { return 'Check-in cannot be in the past.'; }
+    if (errors?.['checkOutBeforeCheckIn']) { return 'Check-out must be after check-in.'; }
+    if (errors?.['stayTooLong']) { return 'Stays are limited to 30 nights.'; }
+    return '';
+  }
 
-        console.error('Error loading homepage rooms:', error);
+  // Open the room search with the chosen dates in the URL
+  search(): void {
+    if (this.searchForm.invalid) {
+      this.searchForm.markAllAsTouched();
+      return;
+    }
+
+    const { checkIn, checkOut, roomType, guests } = this.searchForm.getRawValue();
+
+    void this.router.navigate(['/rooms'], {
+      queryParams: {
+        check_in: checkIn || null,
+        check_out: checkIn && checkOut ? checkOut : null,
+        room_type: roomType || null,
+        guests: guests || null
       }
     });
   }
-
-  // Search the rooms loaded from the Flask API
-  searchRooms(): void {
-
-    this.hasSearched = true;
-
-    const matches = this.rooms.filter(room => {
-
-      const matchesType =
-        !this.selectedRoomType ||
-        room.room_type === this.selectedRoomType;
-
-      const matchesGuests =
-        room.room_information.occupancy.maximum_guests
-        >= this.selectedGuests;
-
-      return (
-        this.isAvailable(room) &&
-        matchesType &&
-        matchesGuests
-      );
-    });
-
-    this.matchingCount = matches.length;
-    this.displayedRooms = matches.slice(0, 6);
-
-    document.getElementById('featured-rooms')
-      ?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-  }
-
-  clearSearch(): void {
-    this.selectedRoomType = '';
-    this.selectedGuests = 2;
-    this.hasSearched = false;
-    this.displayedRooms = [...this.featuredRooms];
-  }
-
-  // Check the room's current status
-  private isAvailable(room: Room): boolean {
-
-    const status =
-      room.room_management.availability.current_status;
-
-    return status.trim().toLowerCase() === 'available';
-  }
-
-  // Select an image for the room category
-  getRoomImage(roomType: string): string {
-
-    const images: Record<string, string> = {
-      'Standard Double': 'standard-double.jpg',
-      'Standard Twin': 'standard-twin.jpg',
-      'Superior Double': 'superior-double.jpg',
-      'Deluxe Double': 'deluxe-double.jpg',
-      'Family Room': 'family-room.jpg',
-      'Executive Room': 'executive-room.jpg',
-      'Suite': 'suite.jpg'
-    };
-
-    const filename = images[roomType] || 'standard-double.jpg';
-
-    return `/images/rooms/${filename}`;
-  }
-
-  // Display the correct nightly price
-  getRoomPrice(room: Room): number | null {
-
-    const plans = room.pricing.rate_plans;
-
-    const selectedPlan =
-      plans.find(plan => plan.plan_name === 'Standard Rate')
-      || plans[0];
-
-    const price =
-      selectedPlan?.rate_details.base_price_per_night;
-
-    return typeof price === 'number' && Number.isFinite(price)
-      ? price
-      : null;
-  }
-
 }

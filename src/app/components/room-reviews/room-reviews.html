@@ -8,7 +8,7 @@
       <p>See what previous guests thought of this room.</p>
     </div>
 
-    @if (reviews.length > 0) {
+    @if (totalReviews > 0) {
       <div class="rating-summary">
         <strong>{{ averageRating.toFixed(1) }}/5</strong>
 
@@ -17,12 +17,55 @@
         </span>
 
         <small>
-          {{ reviews.length }}
-          {{ reviews.length === 1 ? 'review' : 'reviews' }}
+          {{ totalReviews }}
+          {{ totalReviews === 1 ? 'review' : 'reviews' }}
         </small>
       </div>
     }
   </div>
+
+  @if (summary && totalReviews > 0) {
+    <div class="rating-breakdown">
+      <div class="breakdown-bars" aria-label="Rating breakdown">
+        @for (star of [5, 4, 3, 2, 1]; track star) {
+          <div class="breakdown-row">
+            <span>{{ star }} ★</span>
+            <span class="bar" role="img"
+                  [attr.aria-label]="breakdownCount(star) + ' reviews with ' + star + ' stars'">
+              <span class="bar-fill" [style.width.%]="breakdownPercent(star)"></span>
+            </span>
+            <span class="bar-count">{{ breakdownCount(star) }}</span>
+          </div>
+        }
+      </div>
+
+      <dl class="category-scores">
+        <div><dt>Cleanliness</dt><dd>{{ summary.average_cleanliness?.toFixed(1) }}</dd></div>
+        <div><dt>Comfort</dt><dd>{{ summary.average_comfort?.toFixed(1) }}</dd></div>
+        <div><dt>Service</dt><dd>{{ summary.average_service?.toFixed(1) }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="review-controls">
+      <label for="review-sort">Sort reviews</label>
+      <select id="review-sort" [(ngModel)]="sort" (ngModelChange)="changeFilters()">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+
+      <label for="review-min-rating">Show</label>
+      <select id="review-min-rating" [(ngModel)]="minRating" (ngModelChange)="changeFilters()">
+        <option [ngValue]="null">All ratings</option>
+        <option [ngValue]="4">4 stars and above</option>
+        <option [ngValue]="3">3 stars and above</option>
+      </select>
+
+      <span class="review-count" aria-live="polite">
+        Showing {{ reviews.length }} of {{ matchingReviews }}
+      </span>
+    </div>
+  }
 
   @if (actionMessage) {
     <div class="review-success-message" role="status">
@@ -44,7 +87,7 @@
       </button>
     </div>
 
-  } @else if (reviews.length === 0) {
+  } @else if (totalReviews === 0) {
 
     <div class="reviews-empty">
       <span class="empty-icon" aria-hidden="true">☆</span>
@@ -333,6 +376,12 @@
       }
 
     </div>
+
+    @if (matchingReviews === 0) {
+      <p class="reviews-empty-filter">No reviews match this filter.</p>
+    }
+
+    <app-pagination [page]="page" [pages]="pages" label="Review pages" (pageChange)="goToPage($event)" />
 
   }
 

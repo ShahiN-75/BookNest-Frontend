@@ -1,90 +1,72 @@
+<main class="auth-page auth-page--premium">
+  <div class="auth-card">
+    <aside class="auth-story">
+      <div class="auth-story-content">
+        <p class="auth-story-kicker">BOOKNEST · FIND YOUR STAY</p>
+        <h2>Every great stay starts with a simple hello.</h2>
+        <p>Find your favourite room, manage bookings and make more room for great memories.</p>
+        <div class="auth-story-points">
+          <span><span class="auth-point-icon">✓</span> Beautiful rooms</span>
+          <span><span class="auth-point-icon">✓</span> Effortless booking</span>
+          <span><span class="auth-point-icon">✓</span> Everything in one place</span>
+        </div>
+      </div>
+      <div class="auth-story-footer">A little more comfort, a lot less hassle.</div>
+    </aside>
 
-<main class="auth-page">
+    <section class="auth-form-panel" aria-labelledby="login-title">
+      <div class="auth-heading">
+        <p class="auth-kicker"><span class="auth-kicker-line"></span> WELCOME BACK</p>
+        <h1 id="login-title">Sign in to BookNest</h1>
+        <p>Good to see you again. Your next stay is just a few clicks away.</p>
+      </div>
 
-  <section class="auth-panel">
-
-    <p class="auth-eyebrow">BOOKNEST</p>
-
-    <h1>Welcome Back</h1>
-
-    <p class="auth-subtitle">
-      Sign in to manage your hotel bookings.
-    </p>
-
-    @if (registered) {
-      <p class="auth-success">
-        Account created successfully! Please log in.
-      </p>
-    }
-
-    @if (errorMessage) {
-      <p class="auth-error" role="alert">
-        {{ errorMessage }}
-      </p>
-    }
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-
-      <label for="login-email">Email Address</label>
-
-      <input
-        id="login-email"
-        type="email"
-        formControlName="email"
-        placeholder="Enter your email"
-        autocomplete="email"
-      />
-
-      @if (
-        form.controls.email.touched &&
-        form.controls.email.invalid
-      ) {
-        <small class="field-error">
-          Please enter a valid email address.
-        </small>
+      @if (registered) {
+        <p class="auth-success" role="status">Your account is ready. Sign in to continue.</p>
+      }
+      @if (errorMessage) {
+        <p class="auth-error" role="alert">{{ errorMessage }}</p>
       }
 
-      <label for="login-password">Password</label>
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="auth-field">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" formControlName="email" placeholder="you@example.com"
+                 autocomplete="email" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">Please enter a valid email address.</small>
+          }
+        </div>
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label for="login-password">Password</label>
+            <a routerLink="/forgot-password">Forgot password?</a>
+          </div>
+          <div class="auth-password-wrap">
+            <input id="login-password" [type]="showPassword ? 'text' : 'password'"
+                   formControlName="password" placeholder="Enter your password"
+                   autocomplete="current-password" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+            <button type="button" class="auth-visibility" (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                    [attr.aria-pressed]="showPassword">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="field-error">Password is required.</small>
+          }
+          <p class="auth-hint">Your BookNest password is at least 8 characters.</p>
+        </div>
+        <button class="auth-primary" type="submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Signing you in…' : 'Sign in' }} <span aria-hidden="true">→</span>
+        </button>
+      </form>
 
-      <input
-        id="login-password"
-        type="password"
-        formControlName="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
-      />
-
-      @if (
-        form.controls.password.touched &&
-        form.controls.password.invalid
-      ) {
-        <small class="field-error">
-          Password is required.
-        </small>
-      }
-
-      <button type="submit" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Signing In...' : 'Login' }}
-      </button>
-
-    </form>
-
-    <p class="auth-footer">
-    <a routerLink="/forgot-password">
-        Forgot your password?
-    </a>
-    </p>
-
-
-    <p class="auth-footer">
-      Don't have an account?
-      <a routerLink="/register">Register Here</a>
-    </p>
-
-    <p class="auth-footer">
-      <a routerLink="/rooms">Back to Rooms</a>
-    </p>
-
-  </section>
-
+      <div class="auth-divider"><span>or continue with</span></div>
+      <app-google-sign-in (signedIn)="onGoogleSignedIn($event)"
+                          (failed)="errorMessage = $event"></app-google-sign-in>
+      <p class="auth-switch">New to BookNest? <a routerLink="/register">Create an account</a></p>
+      <p class="auth-back"><a routerLink="/rooms">← Browse rooms without signing in</a></p>
+    </section>
+  </div>
 </main>
