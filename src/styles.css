@@ -237,3 +237,154 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* BookNest Motion Upgrade: START */
+/*
+   Inspired by premium hotel website interaction patterns.
+   Visual only: no changes to API, booking logic or Angular routing.
+*/
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A calm page entrance on Angular route changes */
+  .bn-home,
+  .rooms-container,
+  .account-shell,
+  .bn-about,
+  .bn-contact,
+  .contact-page,
+  .booking-page {
+    animation: bn-page-enter 420ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @keyframes bn-page-enter {
+    from { opacity: 0; transform: translateY(9px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Gently stagger homepage headline, introduction and calls to action */
+  .bn-hero-content .bn-eyebrow,
+  .bn-hero-content h1,
+  .bn-hero-content .bn-hero-description,
+  .bn-hero-content .bn-hero-actions,
+  .bn-hero-content .bn-hero-caption {
+    animation: bn-hero-reveal 650ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .bn-hero-content .bn-eyebrow     { animation-delay: 70ms; }
+  .bn-hero-content h1              { animation-delay: 140ms; }
+  .bn-hero-content .bn-hero-description { animation-delay: 210ms; }
+  .bn-hero-content .bn-hero-actions     { animation-delay: 280ms; }
+  .bn-hero-content .bn-hero-caption     { animation-delay: 350ms; }
+
+  @keyframes bn-hero-reveal {
+    from { opacity: 0; transform: translateY(17px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Interactive cards lift just slightly; card content and links do not change */
+  .bn-room-card,
+  .room-card,
+  .bn-benefit-card,
+  .shortcut-card,
+  .bn-about-benefit {
+    transition:
+      transform 260ms cubic-bezier(.2, .8, .2, 1),
+      box-shadow 260ms ease,
+      border-color 260ms ease;
+  }
+
+  .bn-room-card:hover,
+  .room-card:hover,
+  .bn-benefit-card:hover,
+  .shortcut-card:hover,
+  .bn-about-benefit:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(20, 46, 70, .12);
+  }
+
+  /* Use image zoom only where the surrounding card crops the image safely */
+  .bn-room-image-wrap img,
+  .room-card .room-image {
+    transition: transform 500ms cubic-bezier(.2, .8, .2, 1);
+    transform-origin: center;
+  }
+
+  .bn-room-card:hover .bn-room-image-wrap img,
+  .room-card:hover .room-image {
+    transform: scale(1.045);
+  }
+
+  /* Button feedback: small lift, never a distracting scale-up */
+  .bn-btn,
+  .bn-button,
+  .bn-search-button,
+  .account-btn,
+  .bn-about-btn,
+  .bn-room-link {
+    transition:
+      background-color 220ms ease,
+      color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .bn-btn:hover:not(:disabled),
+  .bn-button:hover:not(:disabled),
+  .bn-search-button:hover:not(:disabled),
+  .account-btn:hover:not(:disabled),
+  .bn-about-btn:hover:not(:disabled),
+  .bn-room-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(20, 46, 70, .13);
+  }
+
+  .bn-btn:active:not(:disabled),
+  .bn-button:active:not(:disabled),
+  .bn-search-button:active:not(:disabled),
+  .account-btn:active:not(:disabled),
+  .bn-about-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  /* Subtle visual response for account shortcut icons */
+  .shortcut-card .shortcut-icon,
+  .shortcut-card .shortcut-arrow {
+    transition: transform 240ms ease, background-color 240ms ease;
+  }
+
+  .shortcut-card:hover .shortcut-icon { transform: translateY(-2px); }
+  .shortcut-card:hover .shortcut-arrow { transform: translate(2px, -2px); }
+
+  .bn-nav-links a,
+  .bn-footer-column a,
+  .bn-footer-social a {
+    transition: color 200ms ease, opacity 200ms ease;
+  }
+}
+
+/* Visible keyboard focus remains, even for users who disable animations */
+:where(.bn-btn, .bn-button, .bn-search-button, .account-btn, .bn-about-btn,
+       .shortcut-card, .bn-room-link):focus-visible {
+  outline: 3px solid #e8b966;
+  outline-offset: 3px;
+}
+
+/* Respect accessibility preferences; no animations on low-motion devices */
+@media (prefers-reduced-motion: reduce) {
+  .bn-home,
+  .rooms-container,
+  .account-shell,
+  .bn-about,
+  .bn-contact,
+  .contact-page,
+  .booking-page,
+  .bn-hero-content .bn-eyebrow,
+  .bn-hero-content h1,
+  .bn-hero-content .bn-hero-description,
+  .bn-hero-content .bn-hero-actions,
+  .bn-hero-content .bn-hero-caption {
+    animation: none !important;
+  }
+}
+/* BookNest Motion Upgrade: END */

@@ -1,0 +1,49 @@
+:host { display: block; }
+.bn-contact { background: #f8fafc; color: #1c3248; min-height: 100%; }
+.bn-contact-shell { width: min(1140px, calc(100% - 42px)); margin-inline: auto; }
+.bn-contact-heading { padding: 70px 0 112px; color: #fff; background: linear-gradient(120deg,#102c46,#264963); }
+.bn-contact-eyebrow,.bn-contact-kicker { color: #c08c42; font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 13px; }
+.bn-contact-heading .bn-contact-eyebrow { color: #f0c683; }
+.bn-contact-heading h1 { margin: 0; color: #fff; font-size: clamp(2.3rem,5vw,4.3rem); letter-spacing: -.04em; line-height: 1.1; }
+.bn-contact-heading h1 span { color: #f2c781; }
+.bn-contact-heading p:last-child { max-width: 640px; font-size: 1.03rem; line-height: 1.75; color: #dce5ed; margin: 20px 0 0; }
+.bn-contact-content { position: relative; margin-top: -60px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: start; }
+.bn-contact-map-wrap,.bn-contact-panel { background: #fff; border: 1px solid #e1e7ee; border-radius: 16px; box-shadow: 0 10px 32px rgba(16,46,67,.08); overflow: hidden; }
+.bn-contact-map { min-height: 488px; background: #e9eff4; }
+.bn-contact-map iframe { display: block; border: 0; width: 100%; height: 488px; }
+.bn-contact-map-note { padding: 17px 20px; color: #516477; line-height: 1.55; font-size: .84rem; }
+.bn-contact-aside { display: grid; gap: 18px; }
+.bn-contact-panel { padding: 28px; }
+.bn-contact-icon { display: grid; place-items: center; width: 49px; height: 49px; border-radius: 12px; background: #fff3e0; color: #a86f22; font-size: 1.65rem; margin-bottom: 20px; }
+.bn-contact-panel h2 { font-size: 1.4rem; color: #17324d; line-height: 1.25; letter-spacing: -.025em; margin: 0 0 12px; }
+.bn-contact-panel p:not(.bn-contact-kicker) { color: #586a7c; font-size: .94rem; line-height: 1.7; }
+.bn-contact-panel a:not(.bn-contact-button) { color: #1b4e71; font-weight: 700; }
+.bn-contact-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: #17324d; border-radius: 8px; color: #fff; font-weight: 700; font-size: .88rem; min-height: 45px; padding: 10px 16px; text-decoration: none; margin-top: 13px; }
+.bn-contact-button:hover { background: #244766; color: #fff; }
+.bn-contact-text-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.bn-contact-neighbourhood { padding-top: 72px; padding-bottom: 84px; }
+.bn-contact-neighbourhood h2 { margin: 0 0 25px; color: #17324d; font-size: clamp(1.8rem,3vw,2.5rem); letter-spacing: -.035em; }
+.bn-contact-places { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.bn-contact-places>div { border: 1px solid #e1e7ed; background: #fff; border-radius: 13px; padding: 23px; }
+.bn-contact-places strong { display: block; font-size: 1rem; color: #17324d; margin-bottom: 8px; }
+.bn-contact-places span { display: block; color: #687a8b; font-size: .88rem; line-height: 1.6; }
+.bn-contact-disclaimer { margin: 20px 0 0; font-size: .81rem; line-height: 1.6; color: #738397; }
+@media (max-width: 860px) {
+ .bn-contact-content { grid-template-columns: 1fr; }
+ .bn-contact-aside { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .bn-contact-map,.bn-contact-map iframe { min-height: 340px; height: 340px; }
+}
+@media (max-width: 650px) {
+ .bn-contact-shell { width: min(100% - 32px,550px); }
+ .bn-contact-heading { padding: 50px 0 90px; }
+ .bn-contact-content { margin-top: -45px; }
+ .bn-contact-aside,.bn-contact-places { grid-template-columns: 1fr; }
+ .bn-contact-map,.bn-contact-map iframe { min-height: 310px; height: 310px; }
+ .bn-contact-neighbourhood { padding-top: 51px; padding-bottom: 60px; }
+ .bn-contact-panel { padding: 25px; }
+}
+
+.bn-contact-panel .bn-contact-demo-notice { padding: 10px 14px; background: #fff8ea; border: 1px solid #efd6ad; border-radius: 9px; color: #725323; font-size: .84rem; }
+.bn-contact-detail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; margin: 12px 0; overflow-wrap: anywhere; }
+.bn-contact-detail strong { color: #17324d; }
+.bn-contact-detail small { font-size: .76rem; color: #886d47; }

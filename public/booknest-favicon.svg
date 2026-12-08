@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BookNest logo">
+  <title>BookNest favicon</title>
+  <rect width="64" height="64" rx="12" fill="#17324D"/>
+  <!-- Original BookNest roof and gold nest symbol, scaled for a browser tab -->
+  <g transform="translate(-0.4 -2.56) scale(0.54)">
+    <path d="M18 58 L60 22 L102 58" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="56" rx="9" ry="11" fill="#FFFFFF"/>
+    <ellipse cx="70" cy="56" rx="9" ry="11" fill="#FFFFFF"/>
+    <path d="M14 64 H106 Q102 106 60 108 Q18 106 14 64 Z" fill="#D69A3C"/>
+    <path d="M26 76 Q60 90 94 76" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+    <path d="M34 91 Q60 101 86 91" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+  </g>
+</svg>

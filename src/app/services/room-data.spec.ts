@@ -82,9 +82,12 @@ describe('RoomDataService', () => {
     service.getRoomTypes().subscribe();
     service.getRoomTypes().subscribe();
 
-    http.expectOne(`${api}/room-types`).flush({ room_types: [], amenities: [] });
-    service.getRoomTypes().subscribe();
+    http.expectOne(`${api}/room-types`).flush({ room_types: [], amenities: ['WiFi'] });
+
+    let cached: string[] = [];
+    service.getRoomTypes().subscribe(data => (cached = data.amenities));
     http.expectNone(`${api}/room-types`);
+    expect(cached).toEqual(['WiFi']);
   });
 
   it('does not add the token itself (the interceptor does that)', () => {

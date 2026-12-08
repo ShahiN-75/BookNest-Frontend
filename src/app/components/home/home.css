@@ -771,3 +771,88 @@
 
 }
 
+
+/* BOOKNEST_BENEFIT_CARD_PHOTOS_START */
+/* Homepage Why BookNest: photographic feature cards */
+.bn-benefits-grid {
+  align-items: stretch;
+}
+
+.bn-benefit-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 8px 26px rgba(17, 43, 67, 0.06);
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.bn-benefit-card:hover {
+  box-shadow: 0 16px 36px rgba(17, 43, 67, 0.12);
+  transform: translateY(-3px);
+}
+
+.bn-benefit-photo {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  background: #dce7ed;
+}
+
+.bn-benefit-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 280ms ease;
+}
+
+.bn-benefit-card:hover .bn-benefit-photo img {
+  transform: scale(1.035);
+}
+
+.bn-benefit-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  padding: 26px 28px 30px;
+}
+
+.bn-benefit-content .bn-benefit-number {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
+
+.bn-benefit-content h3 {
+  margin: 0 0 12px;
+  color: #17324d;
+  font-size: clamp(1.06rem, 1.5vw, 1.3rem);
+  line-height: 1.35;
+}
+
+.bn-benefit-content p {
+  color: #64748b;
+  line-height: 1.7;
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .bn-benefit-photo { height: 185px; }
+}
+
+@media (max-width: 650px) {
+  .bn-benefit-photo { height: 210px; }
+  .bn-benefit-content { padding: 24px 23px 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-benefit-card,
+  .bn-benefit-photo img { transition: none; }
+}
+/* BOOKNEST_BENEFIT_CARD_PHOTOS_END */

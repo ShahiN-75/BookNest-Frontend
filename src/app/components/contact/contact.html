@@ -1,0 +1,72 @@
+<main class="bn-contact">
+  <section class="bn-contact-heading">
+    <div class="bn-contact-shell">
+      <p class="bn-contact-eyebrow">LOCATION &amp; CONTACT</p>
+      <h1>Find your way to <span>Stratford.</span></h1>
+      <p>Explore the neighbourhood behind the BookNest Stratford concept, and find the best place to manage questions about your stay.</p>
+    </div>
+  </section>
+
+  <section class="bn-contact-shell bn-contact-content" aria-label="Stratford location and help">
+    <div class="bn-contact-map-wrap">
+      <div class="bn-contact-map">
+        <iframe
+          [src]="mapUrl"
+          title="Map showing Stratford Station in East London"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+      <div class="bn-contact-map-note"><strong>Map reference:</strong> Stratford Station, not a confirmed BookNest hotel entrance.</div>
+    </div>
+
+    <div class="bn-contact-aside">
+      <article class="bn-contact-panel">
+        <div class="bn-contact-icon" aria-hidden="true">⌖</div>
+        <p class="bn-contact-kicker">AREA REFERENCE</p>
+        <h2>{{ site.area }}</h2>
+        <p>The map centres on Stratford Station and the surrounding area. BookNest is a fictional hotel created for an academic project. This map shows the Stratford area, not a hotel entrance.</p>
+        @if (site.hotelAddress) {
+          <p class="bn-contact-address"><strong>Hotel address:</strong> {{ site.hotelAddress }}</p>
+        }
+        <a [href]="site.directionsUrl" target="_blank" rel="noopener noreferrer" class="bn-contact-button">View on Google Maps <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="bn-contact-panel bn-contact-secondary">
+        <div class="bn-contact-icon" aria-hidden="true">✉</div>
+        <p class="bn-contact-kicker">NEED ASSISTANCE?</p>
+        <h2>We're here to help you navigate your stay.</h2>
+        <p class="bn-contact-demo-notice">These are sample contact details for this university project. They are not monitored.</p>
+        @if (site.contactEmail) {
+          <p class="bn-contact-detail"><strong>Email</strong>
+            @if (site.contactIsDemo) {
+              <span>{{ site.contactEmail }} <small>(demo)</small></span>
+            } @else {
+              <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a>
+            }
+          </p>
+        }
+        @if (site.contactPhone) {
+          <p class="bn-contact-detail"><strong>Phone</strong>
+            @if (site.contactIsDemo) {
+              <span>{{ site.contactPhone }} <small>(demo)</small></span>
+            } @else {
+              <a [href]="'tel:' + site.contactPhone">{{ site.contactPhone }}</a>
+            }
+          </p>
+        }
+        <a routerLink="/my-bookings" class="bn-contact-text-link">Review my bookings <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="bn-contact-shell bn-contact-neighbourhood" aria-labelledby="nearby-title">
+    <p class="bn-contact-eyebrow">EXPLORE EAST LONDON</p>
+    <h2 id="nearby-title">A well-connected neighbourhood.</h2>
+    <div class="bn-contact-places">
+      <div><strong>Stratford Station</strong><span>Rail, Underground and DLR connections</span></div>
+      <div><strong>Westfield Stratford City</strong><span>Shopping and dining</span></div>
+      <div><strong>Queen Elizabeth Olympic Park</strong><span>Parkland and city attractions</span></div>
+    </div>
+    <p class="bn-contact-disclaimer">These are nearby Stratford landmarks, not claims about walking distance from a specific hotel address. Verify routes and transport before travel.</p>
+  </section>
+</main>

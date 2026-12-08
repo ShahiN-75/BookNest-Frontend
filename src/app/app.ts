@@ -4,12 +4,13 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { Navigation } from './components/navigation/navigation';
+import { Footer } from './components/footer/footer';
 import { ToastContainer } from './shared/components/toast-container/toast-container';
 import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navigation, ToastContainer, ConfirmDialog],
+  imports: [RouterOutlet, Navigation, Footer, ToastContainer, ConfirmDialog],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

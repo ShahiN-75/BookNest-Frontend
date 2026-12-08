@@ -1,0 +1,103 @@
+<footer class="bn-site-footer" aria-label="BookNest footer">
+  <div class="bn-footer-shell">
+
+    <div class="bn-footer-topline">
+      <span class="bn-footer-location-label"><span class="bn-footer-spark" aria-hidden="true"></span> BOOKNEST STRATFORD</span>
+      <a routerLink="/rooms" class="bn-footer-explore-cta">
+        Explore our rooms <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="bn-footer-grid">
+      <div class="bn-footer-brand">
+        <a class="bn-footer-wordmark" routerLink="/" aria-label="BookNest homepage">Book<span>Nest</span></a>
+        <p class="bn-footer-tagline">FIND YOUR STAY</p>
+        <p class="bn-footer-description">
+          A simpler way to discover comfortable rooms, compare options and manage your stay — all in one place.
+        </p>
+
+        <div class="bn-footer-social" aria-label="BookNest social media profiles">
+          @for (profile of site.socialLinks; track profile.label) {
+            @if (profile.url) {
+              <a [href]="profile.url" target="_blank" rel="noopener noreferrer"
+                 [attr.aria-label]="'BookNest on ' + profile.label" [title]="profile.label">
+                <span class="bn-footer-social-icon" aria-hidden="true">
+                  @if (profile.label === 'Instagram') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+                  } @else if (profile.label === 'Facebook') {
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 21v-8h3l.5-4H14V7.3c0-1.16.37-1.8 1.89-1.8H18V2.15A29.2 29.2 0 0 0 15.35 2C12.7 2 10.9 3.61 10.9 6.58V9H8v4h2.9v8H14Z"></path></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="currentColor" stroke="none"></rect><path d="m10 9 5.2 3-5.2 3V9Z" fill="#112b42" stroke="none"></path></svg>
+                  }
+                </span>
+              </a>
+            } @else {
+              <span class="bn-footer-social-pending" [attr.aria-label]="profile.label + ' profile not yet configured'"
+                    [title]="profile.label + ' profile coming soon'">
+                <span class="bn-footer-social-icon" aria-hidden="true">
+                  @if (profile.label === 'Instagram') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+                  } @else if (profile.label === 'Facebook') {
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 21v-8h3l.5-4H14V7.3c0-1.16.37-1.8 1.89-1.8H18V2.15A29.2 29.2 0 0 0 15.35 2C12.7 2 10.9 3.61 10.9 6.58V9H8v4h2.9v8H14Z"></path></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="currentColor" stroke="none"></rect><path d="m10 9 5.2 3-5.2 3V9Z" fill="#112b42" stroke="none"></path></svg>
+                  }
+                </span>
+              </span>
+            }
+          }
+        </div>
+        @if (!activeSocialCount) {
+          <p class="bn-footer-social-note">Social profiles coming soon</p>
+        }
+      </div>
+
+      <nav class="bn-footer-column" aria-label="Explore BookNest">
+        <h2>Explore</h2>
+        <a routerLink="/">Home</a>
+        <a routerLink="/rooms">Rooms &amp; availability</a>
+        <a routerLink="/about">About us</a>
+        <a routerLink="/contact">Location &amp; contact</a>
+      </nav>
+
+      <nav class="bn-footer-column" aria-label="Guest links">
+        <h2>Your stay</h2>
+        <a routerLink="/my-bookings">My bookings</a>
+        <a routerLink="/my-reviews">My reviews</a>
+        <a routerLink="/login">Login</a>
+        <a routerLink="/register">Register</a>
+      </nav>
+
+      <div class="bn-footer-column bn-footer-visit">
+        <h2>Find us in Stratford</h2>
+        <p class="bn-footer-area">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.7"></circle></svg>
+          Stratford, East London
+        </p>
+        <p class="bn-footer-area-subtext">Explore the neighbourhood and nearby transport links.</p>
+        <div class="bn-footer-demo-contact" aria-label="Demonstration contact details">
+          @if (site.contactEmail) {
+            <p><span>Email</span> {{ site.contactEmail }}</p>
+          }
+          @if (site.contactPhone) {
+            <p><span>Phone</span> {{ site.contactPhone }}</p>
+          }
+          @if (site.contactIsDemo) {
+            <p class="bn-footer-demo-note">Demo details only — not monitored.</p>
+          }
+        </div>
+        <a class="bn-footer-map-link" routerLink="/contact">View location <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <div class="bn-footer-disclaimer" role="note">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+      <p>BookNest Stratford is a fictional hotel for an academic project. The map shows the general Stratford area, not a hotel address.</p>
+    </div>
+
+    <div class="bn-footer-bottom">
+      <p>© {{ year }} BookNest. All rights reserved.</p>
+      <p>Hotel room &amp; booking management</p>
+    </div>
+  </div>
+</footer>

@@ -1,3 +1,7 @@
 .bn-main:focus {
   outline: none;
 }
+
+/* BookNest Phase 1 sticky footer */
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+.bn-main { flex: 1 0 auto; }

@@ -1,154 +1,203 @@
+<main class="dashboard-page">
+  <div class="dashboard-container">
 
-<main class="admin-page">
-
-  <section class="admin-container">
-
-    <div class="admin-heading">
-      <div>
+    <!-- A single, uncluttered welcome area. Navigation is below, not beside the title. -->
+    <header class="dashboard-hero">
+      <div class="dashboard-hero-copy">
+        <p class="dashboard-eyebrow"><span class="dashboard-live-dot" aria-hidden="true"></span> BOOKNEST · HOTEL OPERATIONS</p>
         <h1>Admin Dashboard</h1>
-        <p>BookNest Hotel Management Overview</p>
+        <p class="dashboard-intro">Your hotel at a glance. Review booking activity and get to the tools you need.</p>
       </div>
-
-      <a routerLink="/rooms" class="back-button">
-        View Rooms
-      </a>
-
-        <a routerLink="/admin/bookings" class="back-button">
-        Manage Bookings
-        </a>
-
-        <a routerLink="/admin/rooms" class="back-button">
-        Manage Rooms
-        </a>
-
-
-        <a href="/admin/reviews" class="admin-reviews-link">
-        ★ Manage Customer Reviews
-        </a>
-
-        <a href="/admin/analytics" class="analytics-navigation-link">
-        📊 Analytics & Reports
-        </a>
-
-
-
-
-    </div>
+      <div class="dashboard-hero-actions">
+        <button type="button" class="dashboard-refresh" (click)="loadDashboard()" [disabled]="isLoading">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.5M20 4v7h-7"/></svg>
+          {{ isLoading ? 'Refreshing…' : 'Refresh data' }}
+        </button>
+      </div>
+      <div class="dashboard-hero-decoration" aria-hidden="true"></div>
+    </header>
 
     @if (isLoading) {
-
-      <p>Loading dashboard...</p>
-
+      <section class="dashboard-section" aria-label="Loading dashboard" aria-live="polite">
+        <div class="dashboard-section-heading"><div><h2>Booking overview</h2><p>Fetching the latest records…</p></div></div>
+        <div class="dashboard-stats" aria-hidden="true">
+          @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+            <div class="dashboard-stat dashboard-skeleton"><span class="dashboard-skeleton-line"></span><span class="dashboard-skeleton-value"></span><span class="dashboard-skeleton-line short"></span></div>
+          }
+        </div>
+      </section>
     } @else if (errorMessage) {
-
-      <p class="admin-error" role="alert">
-        {{ errorMessage }}
-      </p>
-
+      <div class="dashboard-error" role="alert">
+        <div class="dashboard-error-icon" aria-hidden="true">!</div>
+        <div><strong>Dashboard unavailable</strong><p>{{ errorMessage }}</p></div>
+        <button type="button" (click)="loadDashboard()">Try again</button>
+      </div>
     } @else if (statistics; as stats) {
 
-      <div class="stats-grid">
-
-        <article class="stat-card">
-          <h2>Total Bookings</h2>
-          <p>{{ stats.total_bookings }}</p>
-        </article>
-
-        <article class="stat-card">
-          <h2>Confirmed Bookings</h2>
-          <p>{{ stats.confirmed_bookings }}</p>
-        </article>
-
-        <article class="stat-card">
-          <h2>Cancelled Bookings</h2>
-          <p>{{ stats.cancelled_bookings }}</p>
-        </article>
-
-        <article class="stat-card">
-          <h2>Total Booking Value</h2>
-          <p>
-            £{{ stats.total_booking_value.toFixed(2) }}
-          </p>
-        </article>
-
-      </div>
-
-      <section class="admin-bookings">
-
-        <h2>Recent Bookings</h2>
-
-        <p class="section-description">
-          Latest reservations ordered by check-in date.
-        </p>
-
-        @if (recentBookings.length === 0) {
-
-          <p>No bookings found.</p>
-
-        } @else {
-
-          <div class="table-wrapper">
-
-            <table>
-
-              <thead>
-                <tr>
-                  <th>Booking ID</th>
-                  <th>Room</th>
-                  <th>Check-in</th>
-                  <th>Status</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-
-              <tbody>
-
-                @for (
-                  booking of recentBookings;
-                  track booking.booking_id
-                ) {
-
-                  <tr>
-
-                    <td>{{ booking.booking_id }}</td>
-
-                    <td>
-                      {{ booking.room_type || 'Room' }}
-                      {{ booking.room_number }}
-                    </td>
-
-                    <td>
-                      {{ booking.reservation.stay.check_in }}
-                    </td>
-
-                    <td>
-                      <span
-                        class="status"
-                        [class.cancelled]="booking.reservation.status === 'cancelled'">
-                        {{ booking.reservation.status }}
-                      </span>
-                    </td>
-
-                    <td>
-                      £{{ booking.payment_summary.pricing.total_price.toFixed(2) }}
-                    </td>
-
-                  </tr>
-
-                }
-
-              </tbody>
-
-            </table>
-
+      <section class="dashboard-section" aria-labelledby="dashboard-stats-title">
+        <div class="dashboard-section-heading">
+          <div>
+            <p class="dashboard-section-kicker">BOOKING PERFORMANCE</p>
+            <h2 id="dashboard-stats-title">Booking overview</h2>
+            <p>Live totals from your existing BookNest booking records.</p>
           </div>
+        </div>
+        <div class="dashboard-stats">
+          <article class="dashboard-stat dashboard-stat-total">
+            <div class="dashboard-stat-top">
+              <span class="dashboard-stat-label">Total bookings</span>
+              <span class="dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6"/></svg></span>
+            </div>
+            <p class="dashboard-stat-number">{{ stats.total_bookings }}</p>
+            <p class="dashboard-stat-caption">All recorded reservations</p>
 
-        }
+            <span class="dashboard-stat-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6"/></svg></span>
+          </article>
+          <article class="dashboard-stat dashboard-stat-confirmed">
+            <div class="dashboard-stat-top">
+              <span class="dashboard-stat-label">Confirmed bookings</span>
+              <span class="dashboard-stat-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
+            </div>
+            <p class="dashboard-stat-number">{{ stats.confirmed_bookings }}</p>
+            <p class="dashboard-stat-caption">Reservations marked confirmed</p>
 
+            <span class="dashboard-stat-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
+          </article>
+          <article class="dashboard-stat dashboard-stat-cancelled">
+            <div class="dashboard-stat-top">
+              <span class="dashboard-stat-label">Cancelled bookings</span>
+              <span class="dashboard-stat-icon is-rose" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span>
+            </div>
+            <p class="dashboard-stat-number">{{ stats.cancelled_bookings }}</p>
+            <p class="dashboard-stat-caption">Reservations marked cancelled</p>
+
+            <span class="dashboard-stat-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span>
+          </article>
+          <article class="dashboard-stat dashboard-stat-value">
+            <div class="dashboard-stat-top">
+              <span class="dashboard-stat-label">Total booking value</span>
+              <span class="dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19M7 14h4"/></svg></span>
+            </div>
+            <p class="dashboard-stat-number dashboard-currency">£{{ stats.total_booking_value.toFixed(2) }}</p>
+            <p class="dashboard-stat-caption">Booking value, not payment received</p>
+
+            <span class="dashboard-stat-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19M7 14h4"/></svg></span>
+          </article>
+        </div>
       </section>
 
+      <section class="dashboard-section dashboard-tools" aria-labelledby="dashboard-tools-title">
+        <div class="dashboard-section-heading">
+          <div>
+            <p class="dashboard-section-kicker">SHORTCUTS</p>
+            <h2 id="dashboard-tools-title">Quick actions</h2>
+            <p>Manage the everyday work of your hotel.</p>
+          </div>
+        </div>
+        <div class="dashboard-action-grid">
+          <a routerLink="/admin/rooms" class="dashboard-action-card dashboard-action-rooms">
+            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M2 21h20M8 9h2m4 0h2M8 13h2m4 0h2M9 21v-5h6v5"/><path d="m8 5 4-3 4 3"/></svg></span>
+            <span class="dashboard-action-text"><strong>Manage rooms</strong><span>Room details and availability</span></span>
+            <span class="dashboard-action-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a routerLink="/admin/bookings" class="dashboard-action-card dashboard-action-bookings">
+            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
+            <span class="dashboard-action-text"><strong>Manage bookings</strong><span>Reservations and guest stays</span></span>
+            <span class="dashboard-action-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a routerLink="/admin/reviews" class="dashboard-action-card dashboard-action-reviews">
+            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v11l4-3h4"/><path d="m17 13.2 1.3 2.5 2.7.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.7-.4z"/></svg></span>
+            <span class="dashboard-action-text"><strong>Moderate reviews</strong><span>Hide or publish guest feedback</span></span>
+            <span class="dashboard-action-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a routerLink="/admin/analytics" class="dashboard-action-card dashboard-action-analytics">
+            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4m5 4V8m5 8V5"/><path d="m6 8 5-4 3 2 5-4"/></svg></span>
+            <span class="dashboard-action-text"><strong>Analytics & reports</strong><span>Explore hotel performance</span></span>
+            <span class="dashboard-action-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+
+      <!-- Live booking mix: calculated only from the existing API totals. -->
+      <section class="dashboard-section dashboard-insights" aria-labelledby="dashboard-insights-title">
+        <div class="dashboard-section-heading">
+          <div>
+            <p class="dashboard-section-kicker">AT A GLANCE</p>
+            <h2 id="dashboard-insights-title">Booking status snapshot</h2>
+            <p>A visual breakdown of the booking statuses already stored in BookNest.</p>
+          </div>
+        </div>
+        <div class="dashboard-insight-card">
+          @if (stats.total_bookings > 0 &&
+               stats.confirmed_bookings >= 0 &&
+               stats.cancelled_bookings >= 0 &&
+               stats.confirmed_bookings + stats.cancelled_bookings <= stats.total_bookings) {
+            <div class="dashboard-donut-wrap">
+              <div
+                class="dashboard-donut"
+                role="img"
+                [attr.aria-label]="stats.total_bookings + ' bookings: ' + stats.confirmed_bookings + ' confirmed, ' + stats.cancelled_bookings + ' cancelled, and ' + (stats.total_bookings - stats.confirmed_bookings - stats.cancelled_bookings) + ' other statuses'"
+                [style.--bn-confirmed-deg]="(stats.confirmed_bookings * 360 / stats.total_bookings) + 'deg'"
+                [style.--bn-cancelled-deg]="((stats.confirmed_bookings + stats.cancelled_bookings) * 360 / stats.total_bookings) + 'deg'">
+                <span class="dashboard-donut-core" aria-hidden="true">
+                  <strong>{{ stats.total_bookings }}</strong>
+                  <span>total bookings</span>
+                </span>
+              </div>
+            </div>
+            <div class="dashboard-insight-copy">
+              <div class="dashboard-insight-pill"><span aria-hidden="true"></span> Live API summary</div>
+              <h3>Booking status mix</h3>
+              <p>Confirmations, cancellations and all remaining statuses — calculated directly from your current records.</p>
+              <div class="dashboard-insight-legend" aria-label="Booking status totals">
+                <div class="dashboard-legend-row"><span class="dashboard-legend-dot is-confirmed" aria-hidden="true"></span><span>Confirmed</span><strong>{{ stats.confirmed_bookings }}</strong></div>
+                <div class="dashboard-legend-row"><span class="dashboard-legend-dot is-cancelled" aria-hidden="true"></span><span>Cancelled</span><strong>{{ stats.cancelled_bookings }}</strong></div>
+                <div class="dashboard-legend-row"><span class="dashboard-legend-dot is-other" aria-hidden="true"></span><span>Other statuses</span><strong>{{ stats.total_bookings - stats.confirmed_bookings - stats.cancelled_bookings }}</strong></div>
+              </div>
+              <a routerLink="/admin/analytics" class="dashboard-insight-link">Explore full analytics <span aria-hidden="true">→</span></a>
+            </div>
+          } @else {
+            <div class="dashboard-insight-empty" role="status">
+              <strong>No status breakdown available</strong>
+              <p>Booking totals will appear here once valid booking statistics are available.</p>
+              <a routerLink="/admin/analytics">Explore analytics</a>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="dashboard-bookings" aria-labelledby="dashboard-recent-title">
+        <div class="dashboard-bookings-heading">
+          <div>
+            <p class="dashboard-section-kicker">LATEST ACTIVITY</p>
+            <h2 id="dashboard-recent-title">Recent bookings</h2>
+            <p>Up to eight reservations, ordered by check-in date.</p>
+          </div>
+          <a routerLink="/admin/bookings" class="dashboard-view-all">View all bookings <span aria-hidden="true">→</span></a>
+        </div>
+
+        @if (recentBookings.length === 0) {
+          <div class="dashboard-empty"><p>No bookings found.</p><a routerLink="/admin/bookings">Open booking management</a></div>
+        } @else {
+          <div class="dashboard-table-scroll" role="region" tabindex="0" aria-label="Recent booking details; scroll horizontally if needed">
+            <table class="dashboard-table">
+              <thead><tr><th scope="col">Booking ID</th><th scope="col">Room</th><th scope="col">Check-in</th><th scope="col">Status</th><th scope="col">Booking value</th></tr></thead>
+              <tbody>
+                @for (booking of recentBookings; track booking.booking_id) {
+                  <tr>
+                    <td><span class="dashboard-booking-id">#{{ booking.booking_id }}</span></td>
+                    <td><span class="dashboard-room-name">{{ booking.room_type || 'Room' }} {{ booking.room_number }}</span></td>
+                    <td>{{ booking.reservation.stay.check_in }}</td>
+                    <td><span class="dashboard-status" [class.is-cancelled]="booking.reservation.status === 'cancelled'" [class.is-confirmed]="booking.reservation.status === 'confirmed'">{{ booking.reservation.status }}</span></td>
+                    <td class="dashboard-money">£{{ booking.payment_summary.pricing.total_price.toFixed(2) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
     }
-
-  </section>
-
+  </div>
 </main>

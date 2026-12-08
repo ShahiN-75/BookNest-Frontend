@@ -336,3 +336,112 @@
 @media (prefers-reduced-motion: reduce) {
   .bn-header *, .bn-header *::before, .bn-header *::after { transition: none !important; }
 }
+
+/* BOOKNEST BORDERLESS LOGO OVERRIDE */
+/* The updated SVG has no frame, so no negative crop offsets are needed. */
+.booknest-logo-container {
+  display: block;
+  position: relative;
+  width: 170px;
+  height: auto;
+  aspect-ratio: 387 / 164;
+  overflow: visible;
+}
+.booknest-logo {
+  display: block;
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  left: auto;
+  top: auto;
+  object-fit: contain;
+}
+@media (max-width: 480px) {
+  .booknest-logo-container {
+    width: 145px;
+  }
+}
+
+/* BOOKNEST ADMIN NAVIGATION V1 — scoped to signed-in administrators. */
+.bn-admin-mode .bn-nav-links { gap: clamp(10px, 1.25vw, 22px); }
+.bn-admin-mode .bn-primary-links { gap: clamp(5px, .65vw, 13px); }
+.bn-admin-mode .bn-primary-links > a {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 8px;
+  min-height: 42px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: background .2s ease, color .2s ease;
+}
+.bn-admin-mode .bn-primary-links > a svg,
+.bn-admin-mode .bn-view-site-link svg {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+.bn-admin-mode .bn-primary-links > a:hover,
+.bn-admin-mode .bn-primary-links > a.bn-active {
+  background: rgba(245, 198, 124, .11);
+  color: #f3d09a;
+}
+.bn-admin-mode .bn-primary-links > a::after { left: 8px; right: 8px; bottom: 1px; }
+.bn-admin-mode .bn-nav-actions { gap: clamp(10px, 1vw, 17px); }
+.bn-admin-mode .bn-nav-actions > a.bn-view-site-link {
+  gap: 7px;
+  color: #eed0a0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bn-admin-mode .bn-nav-actions > a.bn-view-site-link:hover { color: #fff; }
+.bn-admin-mode .bn-view-site-link svg { width: 16px; height: 16px; flex-basis: 16px; }
+
+/* Keep the admin navigation spacious: switch to the existing hamburger menu
+   before the admin menu becomes cramped. Customers keep their original breakpoint. */
+@media (max-width: 1220px) {
+  .bn-navbar.bn-admin-mode { flex-wrap: wrap; padding: 5px 18px; gap: 15px; }
+  .bn-admin-mode .bn-menu-toggle { display: flex; margin-left: auto; }
+  .bn-admin-mode .bn-nav-links {
+    display: none;
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+    padding: 12px 0 16px;
+    border-top: 1px solid rgba(255,255,255,.16);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .bn-admin-mode .bn-nav-links.bn-menu-open { display: flex; }
+  .bn-admin-mode .bn-primary-links,
+  .bn-admin-mode .bn-nav-actions { flex-direction: column; align-items: stretch; gap: 3px; }
+  .bn-admin-mode .bn-primary-links > a,
+  .bn-admin-mode .bn-nav-actions > a.bn-view-site-link {
+    width: 100%;
+    display: flex;
+    padding: 10px 12px;
+    min-height: 44px;
+    font-size: 14px;
+    box-sizing: border-box;
+    border-radius: 8px;
+  }
+  .bn-admin-mode .bn-primary-links > a::after { display: none; }
+  .bn-admin-mode .bn-actions-divider { width: 100%; height: 1px; margin: 6px 0; }
+  .bn-admin-mode .bn-nav-actions > .bn-account-link {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 46px;
+    padding: 5px 10px;
+    gap: 12px;
+    border-radius: 8px;
+  }
+  .bn-admin-mode .bn-account-label { display: inline; color: #f0f4f7; font-size: 14px; font-weight: 600; }
+  .bn-admin-mode .bn-logout-btn { width: 100%; min-height: 44px; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bn-admin-mode .bn-primary-links > a { transition: none; }
+}

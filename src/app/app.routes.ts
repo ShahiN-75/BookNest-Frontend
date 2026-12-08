@@ -16,6 +16,8 @@ export const routes: Routes = [
 
   // Public pages (loaded with the app)
   { path: '', component: Home, title: 'Home' },
+  { path: 'about', title: 'About us', loadComponent: () => import('./components/about/about').then(m => m.About) },
+  { path: 'contact', title: 'Location and contact', loadComponent: () => import('./components/contact/contact').then(m => m.Contact) },
   { path: 'rooms', component: Rooms, title: 'Find a room' },
   { path: 'rooms/:id', component: RoomDetails, title: 'Room details' },
 

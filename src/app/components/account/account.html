@@ -223,27 +223,27 @@
       </div>
 
       <section class="account-shortcuts" aria-label="Account shortcuts">
-        <a routerLink="/my-bookings" class="shortcut-card">
-          <span class="shortcut-icon" aria-hidden="true">▦</span>
+        <a routerLink="/my-bookings" class="shortcut-card shortcut-bookings">
+          <span class="shortcut-icon" aria-hidden="true"><img src="/images/account-icons/bookings.svg" alt="" width="64" height="64" /></span>
           <span class="shortcut-copy"><strong>My bookings</strong><small>View and manage reservations</small></span>
-          <span class="shortcut-arrow" aria-hidden="true">↗</span>
+          <span class="shortcut-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
         </a>
-        <a routerLink="/my-reviews" class="shortcut-card">
-          <span class="shortcut-icon" aria-hidden="true">★</span>
-          <span class="shortcut-copy"><strong>My reviews</strong><small>See your experiences</small></span>
-          <span class="shortcut-arrow" aria-hidden="true">↗</span>
+        <a routerLink="/my-reviews" class="shortcut-card shortcut-reviews">
+          <span class="shortcut-icon" aria-hidden="true"><img src="/images/account-icons/reviews.svg" alt="" width="64" height="64" /></span>
+          <span class="shortcut-copy"><strong>My reviews</strong><small>See and manage your feedback</small></span>
+          <span class="shortcut-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
         </a>
-        <a routerLink="/rooms" class="shortcut-card">
-          <span class="shortcut-icon" aria-hidden="true">⌂</span>
+        <a routerLink="/rooms" class="shortcut-card shortcut-rooms">
+          <span class="shortcut-icon" aria-hidden="true"><img src="/images/account-icons/rooms.svg" alt="" width="64" height="64" /></span>
           <span class="shortcut-copy"><strong>Find a room</strong><small>Discover your next stay</small></span>
-          <span class="shortcut-arrow" aria-hidden="true">↗</span>
+          <span class="shortcut-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
         </a>
         @if (user.account.role === 'admin') {
-          <a routerLink="/admin" class="shortcut-card">
-            <span class="shortcut-icon" aria-hidden="true">⚙</span>
-            <span class="shortcut-copy"><strong>Admin dashboard</strong><small>Manage BookNest</small></span>
-            <span class="shortcut-arrow" aria-hidden="true">↗</span>
-          </a>
+        <a routerLink="/admin" class="shortcut-card shortcut-admin">
+          <span class="shortcut-icon" aria-hidden="true"><img src="/images/account-icons/admin.svg" alt="" width="64" height="64" /></span>
+          <span class="shortcut-copy"><strong>Admin dashboard</strong><small>Manage BookNest</small></span>
+          <span class="shortcut-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </a>
         }
       </section>
 

@@ -244,3 +244,28 @@ fieldset .date-grid {
 .date-grid select {
   width: 100%;
 }
+
+/* Booking confirmation button improvements */
+
+.success-actions .bn-button:not(.secondary),
+.success-actions .bn-button:not(.secondary):visited {
+  background-color: #17324d;
+  color: #ffffff !important;
+  border: 1px solid #17324d;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.success-actions .bn-button:not(.secondary):hover,
+.success-actions .bn-button:not(.secondary):focus-visible {
+  background-color: #244b69;
+  color: #ffffff !important;
+}
+
+.success-actions .bn-button.secondary {
+  background-color: #ffffff;
+  color: #17324d;
+  border: 1px solid #17324d;
+  border-radius: 10px;
+}
